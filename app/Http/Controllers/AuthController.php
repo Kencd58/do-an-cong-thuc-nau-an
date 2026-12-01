@@ -76,6 +76,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->isAdmin) {
+            return redirect()->route('admin.dashboard')->with('success', 'Đăng nhập thành công.');
+        }
+
         return redirect()->intended($this->homeUrl())->with('success', 'Đăng nhập thành công.');
     }
 

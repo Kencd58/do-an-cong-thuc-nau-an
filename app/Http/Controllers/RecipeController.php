@@ -26,7 +26,7 @@ class RecipeController extends Controller
     public function home(): View
     {
         return view('recipes.home', [
-            'recipes' => Recipe::with(['user', 'category', 'tags'])->withAvg('ratings', 'score')->withCount('ratings')
+            'recipes' => Recipe::where('reviewStatus', 'approved')->where('isHidden', false)->with(['user', 'category', 'tags'])->withAvg('ratings', 'score')->withCount('ratings')
                 ->orderByDesc('createdAt')->orderByDesc('id')->paginate(12),
         ]);
     }
@@ -37,7 +37,7 @@ class RecipeController extends Controller
 
         return view('recipes.index', $this->catalog() + [
             'filters' => $filters, 'difficulties' => config('recipe.difficulties'),
-            'recipes' => Recipe::query()->filter($filters)->with(['user', 'category', 'tags'])
+            'recipes' => Recipe::query()->where('reviewStatus', 'approved')->where('isHidden', false)->filter($filters)->with(['user', 'category', 'tags'])
                 ->paginate(12)->withQueryString(),
         ]);
     }
@@ -53,17 +53,21 @@ class RecipeController extends Controller
             $data = $request->validated();
             $image = isset($data['image']) ? $this->upload($data['image']) : ['imageUrl' => null, 'imageId' => null];
             // Sequential writes are intentional: a DB failure may leave partial data.
-            $recipe = Recipe::create(Arr::only($data, self::FIELDS) + ['userId' => $request->user()->id] + $image);
+            $recipe = Recipe::create(Arr::only($data, self::FIELDS) + ['userId' => $request->user()->id, 'reviewStatus' => 'pending'] + $image);
             $this->saveChildren($recipe, $data);
         } catch (Throwable $exception) {
             return $this->saveError($request, $exception, 'create');
         }
 
-        return to_route('recipes.show', $recipe)->with('success', 'Đăng công thức thành công.');
+        return to_route('recipes.show', $recipe)->with('success', 'Đã gửi công thức. Công thức sẽ hiển thị sau khi admin duyệt.');
     }
 
     public function show(Request $request, Recipe $recipe): View
     {
+        $isOwner = (int) $request->user()?->id === (int) $recipe->userId;
+        $isAdmin = (bool) $request->user()?->isAdmin;
+        abort_unless(($recipe->reviewStatus === 'approved' && ! $recipe->isHidden) || $isOwner || $isAdmin, 404);
+
         return view('recipes.show', [
             'recipe' => $recipe->load(['user', 'category', 'ingredients.ingredient', 'steps', 'tags']),
             'averageRating' => $recipe->ratings()->avg('score'),
@@ -93,7 +97,7 @@ class RecipeController extends Controller
             } elseif ($data['removeImage'] ?? false) {
                 $fields += ['imageUrl' => null, 'imageId' => null];
             }
-            $recipe->update($fields);
+            $recipe->update($fields + ['reviewStatus' => 'pending']);
             $recipe->ingredients()->delete();
             $recipe->steps()->delete();
             $this->saveChildren($recipe, $data);
@@ -103,7 +107,7 @@ class RecipeController extends Controller
             return $this->saveError($request, $exception, 'update', $recipe->id);
         }
 
-        return to_route('recipes.show', $recipe)->with('success', 'Cập nhật công thức thành công.')
+        return to_route('recipes.show', $recipe)->with('success', 'Đã gửi nội dung cập nhật để admin duyệt lại.')
             ->with('warning', $warning);
     }
 

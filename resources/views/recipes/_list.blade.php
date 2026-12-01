@@ -10,6 +10,9 @@
                     <span class="post-context">
                         @if ($recipe->createdAt)<time datetime="{{ $recipe->createdAt->toIso8601String() }}">{{ $recipe->createdAt->format('d/m/Y') }}</time>@endif
                         <span>{{ $recipe->category->name }}</span>
+                        @if (request()->routeIs('my.recipes.index') && $recipe->reviewStatus !== 'approved')
+                            <span class="recipe-review-state">{{ $recipe->reviewStatus === 'pending' ? 'Chờ admin duyệt' : 'Chưa được duyệt' }}</span>
+                        @endif
                     </span>
                 </span>
                 <span class="post-more" aria-hidden="true">•••</span>

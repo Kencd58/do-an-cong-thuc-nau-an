@@ -26,7 +26,7 @@
                     </a>
                 @endif
                 @auth
-                    @if (Route::has('recipes.create'))
+                    @if (! auth()->user()->isAdmin && Route::has('recipes.create'))
                         <a class="button button-compact" href="{{ route('recipes.create') }}">Tạo công thức</a>
                     @endif
                     <span class="account-chip" title="{{ auth()->user()->name }}">
@@ -56,16 +56,22 @@
                         </a>
                     @endif
                     @auth
-                        @if (Route::has('my.recipes.index'))
+                        @if (! auth()->user()->isAdmin && Route::has('my.recipes.index'))
                             <a href="{{ route('my.recipes.index') }}" @if(request()->routeIs('my.recipes.index')) aria-current="page" @endif>
                                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5zM8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
                                 <span>Công thức của tôi</span>
                             </a>
                         @endif
-                        @if (Route::has('recipes.create'))
+                        @if (! auth()->user()->isAdmin && Route::has('recipes.create'))
                             <a href="{{ route('recipes.create') }}" @if(request()->routeIs('recipes.create')) aria-current="page" @endif>
                                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                                 <span>Tạo công thức</span>
+                            </a>
+                        @endif
+                        @if (auth()->user()->isAdmin && Route::has('admin.dashboard'))
+                            <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.*')) aria-current="page" @endif>
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/></svg>
+                                <span>Quản trị</span>
                             </a>
                         @endif
                     @endauth

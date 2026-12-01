@@ -7,6 +7,11 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
             Quay lại
         </a>
+        @if ((int) auth()->id() === (int) $recipe->userId && $recipe->reviewStatus === 'pending')
+            <div class="notice notice-warning" role="status">Công thức đang chờ admin duyệt và hiện chỉ bạn xem được.</div>
+        @elseif ((int) auth()->id() === (int) $recipe->userId && $recipe->reviewStatus === 'rejected')
+            <div class="notice notice-error" role="status">Công thức chưa được duyệt nên chưa hiển thị công khai. Bạn có thể chỉnh sửa rồi gửi lại để duyệt.</div>
+        @endif
         <div class="recipe-hero">
             <img class="recipe-cover" src="{{ $recipeImage }}" data-recipe-image data-fallback="{{ asset('images/recipe-default.png') }}" alt="{{ $recipe->title }}" width="640" height="480">
             <div class="recipe-overview"><p class="eyebrow">{{ $recipe->category->name }}</p><h1>{{ $recipe->title }}</h1>

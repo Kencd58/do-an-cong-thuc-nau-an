@@ -14,7 +14,9 @@ class Recipe extends Model
 
     public const UPDATED_AT = 'updatedAt';
 
-    protected $fillable = ['userId', 'title', 'description', 'categoryId', 'prepTime', 'cookTime', 'servings', 'difficulty', 'imageUrl', 'imageId'];
+    protected $casts = ['isHidden' => 'boolean'];
+
+    protected $fillable = ['userId', 'title', 'description', 'categoryId', 'prepTime', 'cookTime', 'servings', 'difficulty', 'imageUrl', 'imageId', 'isHidden', 'reviewStatus'];
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {

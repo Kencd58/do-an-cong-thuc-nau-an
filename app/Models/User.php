@@ -17,6 +17,8 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'rememberToken'];
 
+    protected $casts = ['isAdmin' => 'boolean'];
+
     public function recipes(): HasMany
     {
         return $this->hasMany(Recipe::class, 'userId');

@@ -18,6 +18,17 @@ composer --version
 
 Nếu Composer wrapper ép PHP khác (máy hiện tại ép 8.5.9), thay `composer` bằng `php D:\LaravelTools\composer.phar`; xác nhận Composer báo PHP 8.2.12. Linux/macOS dùng `cp` thay `Copy-Item`, `npm` thay `npm.cmd`.
 
+## Quản trị viên
+
+Tài khoản đăng ký mới luôn là thành viên thường. Sau khi chạy migration, người phụ trách tạo tài khoản qua `/register`, rồi cấp quyền quản trị cho đúng email bằng Tinker:
+
+```powershell
+php artisan tinker
+>>> \App\Models\User::where('email', 'admin@example.com')->update(['isAdmin' => true]);
+```
+
+Đăng nhập lại, mở `/admin` để vào giao diện quản trị riêng: dashboard, danh sách chờ duyệt, duyệt/từ chối công thức, ẩn/khôi phục công thức, tìm tài khoản và cấp/gỡ quyền admin. Ứng dụng không tạo tài khoản quản trị mặc định; chỉ người có quyền truy cập máy chủ/database nên cấp quyền này. Các migration thêm `isAdmin`, `isHidden` và `reviewStatus`; bài và tài khoản có sẵn tiếp tục công khai/giữ quyền thường. Bài mới và nội dung chỉnh sửa vào hàng chờ; chỉ bài được duyệt và không bị ẩn mới hiện công khai.
+
 ## Chạy thử tạm thời với SQLite
 
 Sau khi cài Composer/npm như bên dưới, có thể chạy local bằng SQLite với PHP có `pdo_sqlite` và Argon2id. Giữ `.env` riêng của máy, đặt `APP_ENV=local`, `DB_CONNECTION=sqlite`, `DB_URL=` và `DB_DATABASE` là đường dẫn tuyệt đối đến `storage/preview.sqlite` trong source. Dùng `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`.
@@ -72,7 +83,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Kết quả: 10 bảng nghiệp vụ + migrations; catalog 5 danh mục/10 thẻ/30 nguyên liệu. `DatabaseSeeder` chỉ gọi `CatalogSeeder`; `php artisan db:seed` chạy lại không nhân đôi. Catalog dùng ID cố định theo hợp đồng, không dùng seed để hợp nhất catalog tùy biến. Nếu cài bị ngắt, xem `migrate:status` và kiểm tra bước đã hoàn tất; không reset database cần giữ.
 
-Mở http://127.0.0.1:8000/ để xem công thức cộng đồng mới chia sẻ; đây cũng là trang mặc định sau đăng nhập. Mục Tìm kiếm tại `/recipes` chứa bộ lọc. Công thức hợp lệ công khai ngay; chỉ owner sửa/xóa. Không Admin, bản nháp, Policy/API ảnh riêng. Danh sách 12 món/trang, AND giữa nhóm filter, OR trong nhóm thẻ/nguyên liệu. Bình luận 10 mục/trang; điểm 1–5 và cấm tự chấm.
+Mở http://127.0.0.1:8000/ để xem công thức cộng đồng đã được admin duyệt; đây cũng là trang mặc định sau đăng nhập. Mục Tìm kiếm tại `/recipes` chứa bộ lọc. Bài mới/chỉnh sửa cần được admin duyệt; chỉ owner sửa/xóa. Danh sách 12 món/trang, AND giữa nhóm filter, OR trong nhóm thẻ/nguyên liệu. Bình luận 10 mục/trang; điểm 1–5 và cấm tự chấm.
 
 ## Thành viên kết nối database đã có và demo LAN
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MyRecipeController;
 use App\Http\Controllers\RatingController;
@@ -23,6 +24,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->whereNumber('recipe')->name('recipes.destroy');
     Route::get('/my/recipes', [MyRecipeController::class, 'index'])->name('my.recipes.index');
 });
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->controller(AdminController::class)->group(function () {
+    Route::get('/', 'dashboard')->name('dashboard');
+    Route::get('/recipes', 'recipes')->name('recipes.index');
+    Route::get('/recipes/{recipe}', 'showRecipe')->whereNumber('recipe')->name('recipes.show');
+    Route::patch('/recipes/{recipe}/review', 'reviewRecipe')->whereNumber('recipe')->name('recipes.review');
+    Route::patch('/recipes/{recipe}/visibility', 'updateRecipeVisibility')->whereNumber('recipe')->name('recipes.visibility');
+    Route::get('/users', 'users')->name('users.index');
+    Route::patch('/users/{user}/role', 'updateUserRole')->whereNumber('user')->name('users.role');
+});
+
 Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->whereNumber('recipe')->name('recipes.show');
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
