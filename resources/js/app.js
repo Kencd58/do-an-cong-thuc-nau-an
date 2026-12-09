@@ -8,10 +8,96 @@ document.querySelectorAll('[data-recipe-image]').forEach(image => {
     if (image.complete && image.naturalWidth === 0) fallback();
 });
 
-document.querySelectorAll('[data-confirm-delete]').forEach(form => {
+document.querySelectorAll('[data-confirm-action], [data-confirm-delete]').forEach(form => {
     form.addEventListener('submit', event => {
-        if (!window.confirm(form.dataset.confirmDelete || 'Xóa công thức này? Thao tác này không thể hoàn tác.')) event.preventDefault();
+        if (form.dataset.confirmed === 'true') return;
+
+        event.preventDefault();
+        const overlay = document.querySelector('[data-confirm-overlay]');
+        if (!overlay) return;
+
+        overlay.querySelector('[data-confirm-message]').textContent = form.dataset.confirmAction || form.dataset.confirmDelete || 'Bạn có chắc muốn thực hiện thao tác này?';
+        overlay.hidden = false;
+        overlay.dataset.active = 'true';
+        overlay._pendingForm = form;
+        overlay._submitter = event.submitter;
+        overlay.querySelector('[data-confirm-cancel]')?.focus();
     });
+});
+
+document.querySelectorAll('[data-confirm-overlay]').forEach(overlay => {
+    const cancel = overlay.querySelector('[data-confirm-cancel]');
+    const confirm = overlay.querySelector('[data-confirm-submit]');
+    const close = () => {
+        overlay.hidden = true;
+        overlay.dataset.active = 'false';
+        overlay._pendingForm = null;
+    };
+    cancel?.addEventListener('click', close);
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) close();
+    });
+    confirm?.addEventListener('click', () => {
+        const form = overlay._pendingForm;
+        const submitter = overlay._submitter;
+        if (!form) return close();
+
+        form.dataset.confirmed = 'true';
+        overlay.hidden = true;
+        overlay.dataset.active = 'false';
+        overlay._pendingForm = null;
+        form.requestSubmit(submitter instanceof HTMLElement ? submitter : undefined);
+    });
+    document.addEventListener('keydown', event => {
+        if (overlay.dataset.active !== 'true') return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            close();
+        } else if (event.key === 'Tab') {
+            const buttons = [cancel, confirm].filter(Boolean);
+            if (event.shiftKey && document.activeElement === buttons[0]) {
+                event.preventDefault();
+                buttons.at(-1)?.focus();
+            } else if (!event.shiftKey && document.activeElement === buttons.at(-1)) {
+                event.preventDefault();
+                buttons[0]?.focus();
+            }
+        }
+    });
+});
+
+document.querySelectorAll('[data-notice-overlay]').forEach(overlay => {
+    const dismissButtons = [...overlay.querySelectorAll('[data-notice-dismiss]')];
+    const focusable = dismissButtons;
+    const close = () => {
+        overlay.remove();
+        document.removeEventListener('keydown', handleKeydown);
+    };
+    const handleKeydown = event => {
+        if (event.key === 'Escape') {
+            close();
+            return;
+        }
+
+        if (event.key === 'Tab' && focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    };
+
+    dismissButtons.forEach(button => button.addEventListener('click', close));
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) close();
+    });
+    document.addEventListener('keydown', handleKeydown);
+    requestAnimationFrame(() => dismissButtons[0]?.focus());
 });
 
 document.querySelectorAll('[data-back-link]').forEach(link => {

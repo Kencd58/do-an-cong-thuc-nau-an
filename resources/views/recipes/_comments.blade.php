@@ -3,6 +3,7 @@
     @guest
         <p><a href="{{ route('login') }}">Đăng nhập</a> để viết bình luận.</p>
     @else
+        @unless (auth()->user()->isAdmin)
         @php
             $createContent = $errors->commentCreate->any() ? old('content') : '';
         @endphp
@@ -16,6 +17,7 @@
             </div>
             <button class="button" type="submit">Gửi bình luận</button>
         </form>
+        @endunless
     @endguest
     <div class="comment-list">
         @forelse ($comments as $comment)
@@ -25,7 +27,7 @@
                     @if ($comment->updatedAt && $comment->createdAt && $comment->updatedAt->gt($comment->createdAt))<span> · Đã chỉnh sửa</span>@endif
                 </p>
                 <p class="preserve-lines">{{ $comment->content }}</p>
-                @if (auth()->id() !== null && (int) auth()->id() === $comment->userId)
+                @if (! auth()->user()?->isAdmin && auth()->id() !== null && (int) auth()->id() === $comment->userId)
                     @php
                         $bag = 'commentUpdate_'.$comment->id;
                         $hasErrors = $errors->getBag($bag)->any();
@@ -33,7 +35,7 @@
                     @endphp
                     <div class="form-actions">
                         <button class="nav-button" type="button" data-comment-toggle="comment-edit-{{ $comment->id }}" aria-controls="comment-edit-{{ $comment->id }}" aria-expanded="{{ $hasErrors ? 'true' : 'false' }}">Sửa bình luận</button>
-                        <form method="POST" action="{{ route('recipes.comments.destroy', [$recipe, $comment]) }}" data-confirm-delete="Xóa bình luận này? Thao tác này không thể hoàn tác.">
+                        <form method="POST" action="{{ route('recipes.comments.destroy', [$recipe, $comment]) }}" data-confirm-action="Xóa bình luận này? Thao tác này không thể hoàn tác.">
                             @csrf @method('DELETE')<button class="nav-button" type="submit">Xóa bình luận</button>
                         </form>
                     </div>

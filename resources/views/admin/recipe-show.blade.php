@@ -43,14 +43,14 @@
             <div class="admin-detail-actions">
                 <div><p class="admin-kicker">QUYẾT ĐỊNH KIỂM DUYỆT</p><p>{{ $recipe->reviewStatus === 'pending' ? 'Xác nhận công thức phù hợp trước khi chia sẻ công khai.' : 'Bạn có thể cập nhật trạng thái công thức tại đây.' }}</p></div>
                 <div class="admin-review-buttons">
-                    @if ($recipe->reviewStatus !== 'approved' || $recipe->isHidden)
+                    @if ($recipe->reviewStatus !== 'approved')
                         <form method="POST" action="{{ route('admin.recipes.review', $recipe) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="approved"><button class="admin-approve-button" type="submit">Duyệt công thức</button></form>
                     @endif
                     @if ($recipe->reviewStatus === 'pending' || ($recipe->reviewStatus === 'approved' && ! $recipe->isHidden))
-                        <form method="POST" action="{{ route('admin.recipes.review', $recipe) }}" onsubmit="return confirm('Từ chối và gỡ công thức khỏi trang công khai?')">@csrf @method('PATCH')<input type="hidden" name="status" value="rejected"><button class="admin-danger-button" type="submit">{{ $recipe->reviewStatus === 'pending' ? 'Từ chối' : 'Gỡ khỏi website' }}</button></form>
+                        <form method="POST" action="{{ route('admin.recipes.review', $recipe) }}" data-confirm-action="Từ chối và gỡ công thức khỏi trang công khai?">@csrf @method('PATCH')<input type="hidden" name="status" value="rejected"><button class="admin-danger-button" type="submit">{{ $recipe->reviewStatus === 'pending' ? 'Từ chối' : 'Gỡ khỏi website' }}</button></form>
                     @endif
                     @if ($recipe->reviewStatus === 'approved' && ! $recipe->isHidden)
-                        <form method="POST" action="{{ route('admin.recipes.visibility', $recipe) }}" onsubmit="return confirm('Ẩn công thức này khỏi trang công khai?')">@csrf @method('PATCH')<input type="hidden" name="isHidden" value="1"><button class="admin-quiet-button" type="submit">Ẩn tạm thời</button></form>
+                        <form method="POST" action="{{ route('admin.recipes.visibility', $recipe) }}" data-confirm-action="Ẩn công thức này khỏi trang công khai?">@csrf @method('PATCH')<input type="hidden" name="isHidden" value="1"><button class="admin-quiet-button" type="submit">Ẩn tạm thời</button></form>
                     @elseif ($recipe->isHidden)
                         <form method="POST" action="{{ route('admin.recipes.visibility', $recipe) }}">@csrf @method('PATCH')<input type="hidden" name="isHidden" value="0"><button class="admin-quiet-button" type="submit">Bỏ ẩn</button></form>
                     @endif

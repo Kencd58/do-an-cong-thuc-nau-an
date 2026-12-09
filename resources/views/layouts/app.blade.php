@@ -12,6 +12,8 @@
 </head>
 @php($showSidebar = ! request()->routeIs('login', 'register'))
 <body @class(['has-auth-shell' => ! $showSidebar])>
+    @include('shared.notification-modal')
+    @include('shared.confirm-modal')
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{{ url('/') }}" aria-label="Bếp Nhà — Trang chủ">
@@ -95,14 +97,6 @@
 
         <div class="content-column">
             <main id="main" class="main-container">
-                @foreach (['success', 'warning', 'error'] as $type)
-                    @if (session($type))
-                        <div class="notice notice-{{ $type }}" role="{{ $type === 'error' ? 'alert' : 'status' }}">{{ session($type) }}</div>
-                    @endif
-                @endforeach
-                @if ($errors->any())
-                    <div class="notice notice-error" role="alert">Thông tin chưa hợp lệ. Vui lòng kiểm tra các trường bên dưới.</div>
-                @endif
                 @yield('content')
             </main>
             <footer class="site-footer"><span>Bếp Nhà</span><span>Một chút cảm hứng, một bữa cơm ngon.</span><a href="{{ asset('images/recipe-photo-sources.html') }}">Nguồn ảnh</a></footer>

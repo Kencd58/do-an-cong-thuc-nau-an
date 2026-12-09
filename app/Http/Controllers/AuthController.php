@@ -77,10 +77,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->isAdmin) {
-            return redirect()->route('admin.dashboard')->with('success', 'Đăng nhập thành công.');
+            return redirect()->route('admin.dashboard');
         }
 
-        return redirect()->intended($this->homeUrl())->with('success', 'Đăng nhập thành công.');
+        return redirect()->intended($this->homeUrl());
     }
 
     public function logout(Request $request): RedirectResponse
@@ -89,7 +89,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect($this->homeUrl())->with('success', 'Bạn đã đăng xuất.');
+        return redirect($this->homeUrl());
     }
 
     private function normalizeEmail(Request $request): void

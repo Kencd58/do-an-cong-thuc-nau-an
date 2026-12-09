@@ -57,13 +57,13 @@
             @elseif (request()->routeIs('home'))
                 <h2>Chưa có công thức nào được chia sẻ</h2>
                 <p>Hãy chia sẻ món ngon đầu tiên với cộng đồng Bếp Nhà.</p>
-                <a class="button" href="{{ route('recipes.create') }}">Chia sẻ công thức đầu tiên</a>
+                @if (! auth()->user()?->isAdmin)<a class="button" href="{{ route('recipes.create') }}">Chia sẻ công thức đầu tiên</a>@endif
             @elseif (isset($hasRecipes) && ! $hasRecipes)
                 <h2>Bạn chưa đăng công thức nào</h2>
-                <a href="{{ route('recipes.create') }}">Đăng công thức đầu tiên</a>
+                @if (! auth()->user()?->isAdmin)<a href="{{ route('recipes.create') }}">Đăng công thức đầu tiên</a>@endif
             @else
                 <h2>Không tìm thấy công thức phù hợp</h2>
-                <a href="{{ route(request()->route()->getName()) }}">Xóa bộ lọc</a>
+                <a class="nav-button" href="{{ route(request()->route()->getName()) }}">Xóa bộ lọc</a>
             @endif
         </div>
     @endforelse

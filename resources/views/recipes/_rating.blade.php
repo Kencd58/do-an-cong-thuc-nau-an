@@ -3,7 +3,7 @@
     @guest
         <p><a href="{{ route('login') }}">Đăng nhập</a> để đánh giá công thức.</p>
     @else
-        @if ((int) auth()->id() !== (int) $recipe->userId)
+        @if (! auth()->user()->isAdmin && (int) auth()->id() !== (int) $recipe->userId)
             @php($selectedScore = $errors->rating->any() ? old('score') : $myRating?->score)
             <form method="POST" action="{{ route('recipes.rating.update', $recipe) }}">
                 @csrf @method('PUT')

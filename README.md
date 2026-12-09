@@ -27,7 +27,7 @@ php artisan tinker
 >>> \App\Models\User::where('email', 'admin@example.com')->update(['isAdmin' => true]);
 ```
 
-Đăng nhập lại, mở `/admin` để vào giao diện quản trị riêng: dashboard, danh sách chờ duyệt, duyệt/từ chối công thức, ẩn/khôi phục công thức, tìm tài khoản và cấp/gỡ quyền admin. Ứng dụng không tạo tài khoản quản trị mặc định; chỉ người có quyền truy cập máy chủ/database nên cấp quyền này. Các migration thêm `isAdmin`, `isHidden` và `reviewStatus`; bài và tài khoản có sẵn tiếp tục công khai/giữ quyền thường. Bài mới và nội dung chỉnh sửa vào hàng chờ; chỉ bài được duyệt và không bị ẩn mới hiện công khai.
+Đăng nhập lại, mở `/admin` để vào giao diện quản trị riêng: dashboard, danh sách chờ duyệt, duyệt/từ chối công thức và ẩn/khôi phục công thức. Không có trang quản lý tài khoản; chỉ người có quyền truy cập máy chủ/database mới được cấp quyền admin. RBAC tách vai trò `admin` và `member`: các trang `/admin/*` yêu cầu admin; thao tác tạo/sửa/xóa công thức, đánh giá, bình luận và công thức của tôi yêu cầu member; khách và admin vẫn đọc được nội dung công khai. Ứng dụng không tạo tài khoản quản trị mặc định. Các migration thêm `isAdmin`, `isHidden` và `reviewStatus`; bài và tài khoản có sẵn tiếp tục công khai/giữ quyền thường. Bài mới và nội dung chỉnh sửa vào hàng chờ; chỉ bài được duyệt và không bị ẩn mới hiện công khai.
 
 ## Chạy thử tạm thời với SQLite
 

@@ -7,20 +7,15 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
             Quay lại
         </a>
-        @if ((int) auth()->id() === (int) $recipe->userId && $recipe->reviewStatus === 'pending')
-            <div class="notice notice-warning" role="status">Công thức đang chờ admin duyệt và hiện chỉ bạn xem được.</div>
-        @elseif ((int) auth()->id() === (int) $recipe->userId && $recipe->reviewStatus === 'rejected')
-            <div class="notice notice-error" role="status">Công thức chưa được duyệt nên chưa hiển thị công khai. Bạn có thể chỉnh sửa rồi gửi lại để duyệt.</div>
-        @endif
         <div class="recipe-hero">
             <img class="recipe-cover" src="{{ $recipeImage }}" data-recipe-image data-fallback="{{ asset('images/recipe-default.png') }}" alt="{{ $recipe->title }}" width="640" height="480">
             <div class="recipe-overview"><p class="eyebrow">{{ $recipe->category->name }}</p><h1>{{ $recipe->title }}</h1>
-                <div class="rating-summary" aria-label="{{ $ratingCount ? number_format($averageRating, 1).' trên 5 sao, '.$ratingCount.' lượt đánh giá' : 'Chưa có đánh giá' }}">
-                    <span class="rating-stars" aria-hidden="true" style="--rating: {{ $ratingCount ? round($averageRating * 20) : 0 }}%">★★★★★</span>
+                <div class="rating-summary" aria-label="{{ $ratingCount ? number_format($averageRating, 1).' trên 5 sao, '.$ratingCount.' lượt đánh giá' : '5 trên 5 sao, chưa có lượt đánh giá' }}">
+                    <span class="rating-stars" aria-hidden="true" style="--rating: {{ $ratingCount ? round($averageRating * 20) : 100 }}%">★★★★★</span>
                     @if ($ratingCount)
                         <strong>{{ number_format($averageRating, 1) }}</strong><span>/ 5</span><span>({{ $ratingCount }} lượt)</span>
                     @else
-                        <span>Chưa có đánh giá</span>
+                        <strong>5.0</strong><span>/ 5</span><span>(Chưa có lượt đánh giá)</span>
                     @endif
                 </div>
                 <p>Bởi {{ $recipe->user->name }}</p><p class="preserve-lines">{{ $recipe->description }}</p>
@@ -28,9 +23,9 @@
                     <div><dt>Khẩu phần</dt><dd>{{ $recipe->servings }} người</dd></div><div><dt>Độ khó</dt><dd>{{ config('recipe.difficulties')[$recipe->difficulty] ?? $recipe->difficulty }}</dd></div>
                 </dl>
                 <div class="tags">@foreach ($recipe->tags->reject(fn ($tag) => in_array($tag->name, config('recipe.hidden_tags'), true)) as $tag)<span>{{ $tag->name }}</span>@endforeach</div>
-                @if (auth()->id() !== null && (int) auth()->id() === (int) $recipe->userId)
+                @if (! auth()->user()?->isAdmin && auth()->id() !== null && (int) auth()->id() === (int) $recipe->userId)
                     <div class="form-actions"><a class="button" href="{{ route('recipes.edit', $recipe) }}">Sửa công thức</a>
-                        <form method="POST" action="{{ route('recipes.destroy', $recipe) }}" data-confirm-delete>@csrf @method('DELETE')<button class="nav-button" type="submit">Xóa công thức</button></form>
+                        <form method="POST" action="{{ route('recipes.destroy', $recipe) }}" data-confirm-action="Xóa công thức này? Thao tác này không thể hoàn tác.">@csrf @method('DELETE')<button class="nav-button" type="submit">Xóa công thức</button></form>
                     </div>
                 @endif
             </div>

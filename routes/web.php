@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [RecipeController::class, 'home'])->name('home');
 Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'member'])->group(function () {
     Route::put('/recipes/{recipe}/rating', [RatingController::class, 'update'])->whereNumber('recipe')->name('recipes.rating.update');
     Route::delete('/recipes/{recipe}/rating', [RatingController::class, 'destroy'])->whereNumber('recipe')->name('recipes.rating.destroy');
     Route::post('/recipes/{recipe}/comments', [CommentController::class, 'store'])->whereNumber('recipe')->name('recipes.comments.store');
@@ -31,8 +31,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->controlle
     Route::get('/recipes/{recipe}', 'showRecipe')->whereNumber('recipe')->name('recipes.show');
     Route::patch('/recipes/{recipe}/review', 'reviewRecipe')->whereNumber('recipe')->name('recipes.review');
     Route::patch('/recipes/{recipe}/visibility', 'updateRecipeVisibility')->whereNumber('recipe')->name('recipes.visibility');
-    Route::get('/users', 'users')->name('users.index');
-    Route::patch('/users/{user}/role', 'updateUserRole')->whereNumber('user')->name('users.role');
 });
 
 Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->whereNumber('recipe')->name('recipes.show');

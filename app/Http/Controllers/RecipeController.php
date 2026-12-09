@@ -75,6 +75,11 @@ class RecipeController extends Controller
             'myRating' => $request->user() ? $recipe->ratings()->where('userId', $request->user()->id)->first() : null,
             'comments' => $recipe->comments()->with('user')->orderByDesc('createdAt')->orderByDesc('id')
                 ->paginate(10, ['*'], 'commentsPage')->fragment('comments'),
+            'recipeNotice' => $isOwner && $recipe->reviewStatus === 'pending'
+                ? ['type' => 'warning', 'message' => 'Công thức đang chờ admin duyệt và hiện chỉ bạn xem được.']
+                : ($isOwner && $recipe->reviewStatus === 'rejected'
+                    ? ['type' => 'error', 'message' => 'Công thức chưa được duyệt nên chưa hiển thị công khai. Bạn có thể chỉnh sửa rồi gửi lại để duyệt.']
+                    : null),
         ]);
     }
 

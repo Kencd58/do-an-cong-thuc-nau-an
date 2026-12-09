@@ -7,7 +7,7 @@
             <h1>Cùng nhau vào bếp</h1>
             <p>Khám phá những công thức vừa được chia sẻ từ cộng đồng Bếp Nhà.</p>
         </div>
-        <a class="button" href="{{ route('recipes.create') }}">Chia sẻ công thức</a>
+        @if (! auth()->user()?->isAdmin)<a class="button" href="{{ route('recipes.create') }}">Chia sẻ công thức</a>@endif
     </div>
     <section class="community-feed" aria-labelledby="feed-title">
         <div class="feed-heading">

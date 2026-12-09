@@ -9,7 +9,6 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -17,14 +16,10 @@ class AdminController extends Controller
     {
         return view('admin.dashboard', [
             'userCount' => User::count(),
-            'adminCount' => User::where('isAdmin', true)->count(),
             'pendingCount' => Recipe::where('reviewStatus', 'pending')->count(),
             'recipeCount' => Recipe::where('reviewStatus', 'approved')->where('isHidden', false)->count(),
             'hiddenRecipeCount' => Recipe::where('isHidden', true)->count(),
-            'commentCount' => Comment::count(),
-            'ratingCount' => Rating::count(),
             'recentRecipes' => Recipe::with('user', 'category')->latest('updatedAt')->latest('id')->limit(6)->get(),
-            'recentUsers' => User::latest('createdAt')->latest('id')->limit(6)->get(),
         ]);
     }
 
@@ -65,7 +60,9 @@ class AdminController extends Controller
         $comments = $recipe->comments()->with('user')->latest('createdAt')->latest('id')
             ->paginate(10, ['*'], 'comments_page')->withQueryString();
 
-        return view('admin.recipe-show', compact('recipe', 'comments'));
+        return view('admin.recipe-show', compact('recipe', 'comments') + [
+            'pendingCount' => Recipe::where('reviewStatus', 'pending')->count(),
+        ]);
     }
 
     public function reviewRecipe(Request $request, Recipe $recipe): RedirectResponse
@@ -88,38 +85,4 @@ class AdminController extends Controller
             : 'Đã khôi phục công thức lên trang công khai.');
     }
 
-    public function users(Request $request): View
-    {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
-        $users = User::query()->withCount('recipes')
-            ->when($filters['q'] ?? null, function ($query, $q) {
-                $escaped = addcslashes($q, '%_\\');
-                $query->where(fn ($search) => $search->where('name', 'like', '%'.$escaped.'%')
-                    ->orWhere('email', 'like', '%'.$escaped.'%'));
-            })
-            ->orderByDesc('isAdmin')->latest('createdAt')->latest('id')->paginate(20)->withQueryString();
-
-        return view('admin.users', compact('users', 'filters') + [
-            'pendingCount' => Recipe::where('reviewStatus', 'pending')->count(),
-        ]);
-    }
-
-    public function updateUserRole(Request $request, User $user): RedirectResponse
-    {
-        $data = $request->validate(['isAdmin' => ['required', 'boolean']]);
-        $makeAdmin = (bool) $data['isAdmin'];
-        $actor = $request->user();
-
-        if (! $makeAdmin && $actor->is($user)) {
-            return back()->with('error', 'Bạn không thể tự gỡ quyền quản trị của mình.');
-        }
-
-        if (! $makeAdmin && $user->isAdmin && User::where('isAdmin', true)->count() <= 1) {
-            return back()->with('error', 'Không thể gỡ quyền của quản trị viên cuối cùng.');
-        }
-
-        DB::table('users')->where('id', $user->id)->update(['isAdmin' => $makeAdmin]);
-
-        return back()->with('success', $makeAdmin ? 'Đã cấp quyền quản trị.' : 'Đã gỡ quyền quản trị.');
-    }
 }

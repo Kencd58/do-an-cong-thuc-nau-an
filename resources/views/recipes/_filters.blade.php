@@ -1,13 +1,7 @@
-@if ($errors->filters->any())
-    <div class="notice notice-error" role="alert">
-        <strong>Bộ lọc chưa hợp lệ. Vui lòng chọn lại.</strong>
-        <ul>@foreach ($errors->filters->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-    </div>
-@endif
 <form method="GET" action="{{ route(request()->route()->getName()) }}" class="form-section filter-panel" aria-label="Bộ lọc công thức">
     <div class="filter-heading">
         <div><h2>Bộ lọc</h2><p>Thu hẹp danh sách theo nguyên liệu và thời gian bạn có.</p></div>
-        <a href="{{ route(request()->route()->getName()) }}">Đặt lại</a>
+        <a class="nav-button filter-reset-button" href="{{ route(request()->route()->getName()) }}">Đặt lại bộ lọc</a>
     </div>
     <div class="form-grid">
         <div class="field">
@@ -70,6 +64,6 @@
     </div>
     <div class="form-actions">
         <button type="submit" class="button">Áp dụng</button>
-        <a href="{{ route(request()->route()->getName()) }}">Xóa bộ lọc</a>
+        <a class="nav-button filter-reset-button" href="{{ route(request()->route()->getName()) }}">Xóa bộ lọc</a>
     </div>
 </form>
