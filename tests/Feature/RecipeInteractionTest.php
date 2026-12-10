@@ -64,7 +64,8 @@ class RecipeInteractionTest extends TestCase
 
     public function test_int01_ratings_are_independent_and_aggregates_are_read_from_database(): void
     {
-        $this->get($this->url())->assertOk()->assertSee('Chưa có đánh giá')->assertViewHas('myRating', null);
+        $this->get($this->url())->assertOk()->assertSee('Chưa có lượt đánh giá')->assertViewHas('myRating', null)
+            ->assertViewHas('ratingCount', 0)->assertViewHas('averageRating', null);
         foreach (range(1, 5) as $score) {
             $voter = $this->user('Voter '.$score);
             $this->actingAs($voter)->put($this->url('/rating'), ['score' => $score, 'userId' => $this->owner->id, 'recipeId' => 999])
@@ -72,7 +73,7 @@ class RecipeInteractionTest extends TestCase
             $this->assertDatabaseHas('ratings', ['userId' => $voter->id, 'recipeId' => $this->recipe->id, 'score' => $score]);
         }
         $this->get($this->url())->assertViewHas('ratingCount', 5)->assertViewHas('averageRating', 3)
-            ->assertViewHas('myRating', fn ($rating) => $rating->score === 5)->assertSee('3.0 / 5');
+            ->assertViewHas('myRating', fn ($rating) => $rating->score === 5)->assertSee('3.0 trên 5 sao, 5 lượt đánh giá');
         $this->assertSame(0, $this->recipe->comments()->count());
         $rating = $this->recipe->ratings()->first();
         $this->assertSame($this->recipe->id, $rating->recipe->id);
@@ -175,7 +176,7 @@ class RecipeInteractionTest extends TestCase
         $comment = $this->comment();
         $this->recipe->ratings()->create(['userId' => $this->writer->id, 'score' => 4]);
         Auth::logout();
-        $this->get($this->url())->assertOk()->assertSee('4.0 / 5')->assertSee($comment->content)
+        $this->get($this->url())->assertOk()->assertSee('4.0 trên 5 sao, 1 lượt đánh giá')->assertSee($comment->content)
             ->assertDontSee('Gửi đánh giá')->assertDontSee('Gửi bình luận');
         foreach ([['PUT', '/rating'], ['DELETE', '/rating'], ['POST', '/comments'], ['PUT', '/comments/'.$comment->id], ['DELETE', '/comments/'.$comment->id]] as [$method, $path]) {
             $this->call($method, $this->url($path))->assertRedirect(route('login'));

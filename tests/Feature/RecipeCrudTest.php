@@ -73,16 +73,24 @@ class RecipeCrudTest extends TestCase
         return $recipe;
     }
 
-    public function test_rec01_create_public_recipe_and_ignore_untrusted_fields(): void
+    public function test_rec01_create_pending_recipe_and_ignore_untrusted_fields(): void
     {
-        $recipe = $this->createRecipe(['userId' => 999, 'imageUrl' => 'https://evil.test/a', 'imageId' => 'forged', 'status' => 'draft']);
+        $recipe = $this->createRecipe(['userId' => 999, 'imageUrl' => 'https://evil.test/a', 'imageId' => 'forged',
+            'status' => 'draft', 'reviewStatus' => 'approved', 'isHidden' => true]);
         $this->assertEquals($this->owner->id, $recipe->userId);
         $this->assertNull($recipe->imageId);
         $this->assertNull($recipe->imageUrl);
         $this->assertSame('2.125', $recipe->ingredients->sole()->quantity);
         $this->assertSame([1, 2], $recipe->steps->pluck('stepOrder')->all());
         $this->assertEquals([1, 2], $recipe->tags->pluck('id')->all());
+        $this->assertSame('pending', $recipe->reviewStatus);
+        $this->assertFalse($recipe->isHidden);
+        $this->get('/recipes/'.$recipe->id)->assertOk()->assertSee('Công thức đang chờ admin duyệt');
         Auth::logout();
+        $this->get('/recipes/'.$recipe->id)->assertNotFound();
+        $this->get('/recipes')->assertOk()->assertDontSee($recipe->title);
+        $this->get('/')->assertOk()->assertDontSee($recipe->title);
+        $recipe->update(['reviewStatus' => 'approved']);
         $this->get('/recipes/'.$recipe->id)->assertOk()->assertSee('Trứng chiên hành')->assertSee('Đầu bếp')->assertSee('recipe-default.png')->assertDontSee('Sửa công thức');
         $this->get('/recipes')->assertOk()->assertSee($recipe->title);
         $this->get('/')->assertOk()->assertSee($recipe->title);
@@ -123,6 +131,7 @@ class RecipeCrudTest extends TestCase
     public function test_rec04_update_replaces_children_reindexes_steps_and_clears_missing_tags(): void
     {
         $recipe = $this->createRecipe();
+        $recipe->update(['reviewStatus' => 'approved']);
         $data = $this->payload(['title' => 'Món ăn đã sửa', 'userId' => 999, 'id' => 999,
             'ingredients' => [['ingredientId' => 11, 'quantity' => 1, 'unit' => 'nhánh']],
             'steps' => [4 => ['instruction' => 'Bước đầu'], 9 => ['instruction' => 'Bước cuối']]]);
@@ -131,6 +140,7 @@ class RecipeCrudTest extends TestCase
         $recipe->refresh();
         $this->assertEquals($this->owner->id, $recipe->userId);
         $this->assertSame('Món ăn đã sửa', $recipe->title);
+        $this->assertSame('pending', $recipe->reviewStatus);
         $this->assertEquals(11, $recipe->ingredients->sole()->ingredientId);
         $this->assertSame([1, 2], $recipe->steps->pluck('stepOrder')->all());
         $this->assertSame(['Bước đầu', 'Bước cuối'], $recipe->steps->pluck('instruction')->all());
@@ -160,7 +170,7 @@ class RecipeCrudTest extends TestCase
         $recipe = $this->withExistingImage();
         foreach ([
             ['image' => $this->image(), 'removeImage' => true],
-            ['image' => UploadedFile::fake()->createWithContent('fake.png', 'not an image')],
+            ['image' => UploadedFile::fake()->createWithContent('fake.png', 'not an image')->mimeType('text/plain')],
             ['image' => UploadedFile::fake()->createWithContent('vector.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')],
             ['image' => $this->image()->size(2049)],
         ] as $changes) {
@@ -198,6 +208,7 @@ class RecipeCrudTest extends TestCase
     public function test_rec08_guests_redirect_and_other_users_forbidden_before_validation(): void
     {
         $recipe = $this->createRecipe();
+        $recipe->update(['reviewStatus' => 'approved']);
         Auth::logout();
         foreach ([['get', '/recipes/create'], ['post', '/recipes'], ['get', '/recipes/'.$recipe->id.'/edit'],
             ['put', '/recipes/'.$recipe->id], ['delete', '/recipes/'.$recipe->id], ['get', '/my/recipes']] as [$method, $url]) {

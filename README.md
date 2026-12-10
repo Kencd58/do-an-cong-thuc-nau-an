@@ -127,6 +127,20 @@ Không chọn file khi sửa sẽ giữ ảnh; chọn gỡ để bỏ ảnh, kh�
 
 ## Kiểm thử
 
+### Unit test (không cần database)
+
+```powershell
+php vendor/bin/phpunit --testsuite Unit
+# Hoặc:
+composer test:unit
+```
+
+`tests/Unit` chạy PHPUnit với container tối thiểu, không khởi động ứng dụng, không đọc `.env` và không kết nối database. Các ca kiểm tra phân quyền admin/member, quyền sở hữu công thức, chống tự cấp quyền admin, chuẩn hóa bộ lọc và validation tạo/sửa công thức (giá trị biên, thời gian, nguyên liệu, bước nấu, thẻ, xung đột thay/gỡ ảnh). Tra cứu catalog dùng stub; SQL, upload thật và HTTP được kiểm tra trong feature test.
+
+Chạy riêng một nhóm bằng `php vendor/bin/phpunit --testsuite Unit --filter StoreRecipeRequestTest`.
+
+### Feature test (MariaDB riêng)
+
 Chạy tại checkout thử nghiệm. Tạo `recipe_test` trong MariaDB local, cấp quyền cho tài khoản test riêng:
 
 ```powershell

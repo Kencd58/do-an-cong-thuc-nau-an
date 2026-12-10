@@ -198,8 +198,8 @@ class RecipeListTest extends TestCase
                 $queries = DB::getQueryLog();
                 DB::disableQueryLog();
                 $this->assertFalse(collect($queries)->contains(fn ($entry) => str_contains($entry['query'], 'from `recipes`')));
-                $this->get($path)->assertOk()->assertSee('Bộ lọc chưa hợp lệ')->assertDontSee('validation.min.numeric');
-                $this->get($path)->assertOk()->assertDontSee('Bộ lọc chưa hợp lệ');
+                $this->get($path)->assertOk()->assertSee('Thông tin chưa hợp lệ.')->assertDontSee('validation.min.numeric');
+                $this->get($path)->assertOk()->assertDontSee('Thông tin chưa hợp lệ.');
             }
         }
     }
@@ -221,7 +221,7 @@ class RecipeListTest extends TestCase
         DB::enableQueryLog();
         DB::flushQueryLog();
         $this->listing(['keyword' => '100%'])->assertSee('Trứng 100% ngon')->assertSee('Bếp A')->assertSee('Món chính')
-            ->assertSee('15 phút')->assertSee('Dễ')->assertSee('Nhanh')->assertSee('Dễ làm')->assertSee('recipe-default.png');
+            ->assertSeeText('15 phút')->assertSee('Dễ')->assertSee('Nhanh')->assertSee('Dễ làm')->assertSee('recipe-default.png');
         $this->actingAs($this->owner)->get('/recipes')->assertOk()->assertSee('Công thức của tôi')->assertSee('Tạo công thức');
         $this->get('/my/recipes')->assertOk();
         $queries = collect(DB::getQueryLog())->pluck('query')->implode("\n");
