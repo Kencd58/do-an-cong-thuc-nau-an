@@ -2,7 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 image=${1:-cookingweb-ci:local}
-docker build -t "$image" .
+labels=()
+if [[ -n ${GITHUB_REPOSITORY:-} ]]; then
+    labels+=(--label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY")
+    labels+=(--label "org.opencontainers.image.revision=$GITHUB_SHA")
+fi
+docker build --provenance=false "${labels[@]}" -t "$image" .
 docker run --rm "$image" php vendor/bin/phpunit --testsuite Unit
 
 # Share only the temporary DB's loopback interface. PHPUnit forces 127.0.0.1.

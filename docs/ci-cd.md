@@ -29,7 +29,7 @@ Xem kết quả trong Actions → CookingWeb CI/CD. Dùng SHA đầy đủ của
 thay SHA bên dưới bằng mã commit thực tế.
 
 ```bash
-docker pull ghcr.io/kencd58/do-an-cong-thuc-nau-an:SHA
+docker pull ghcr.io/kencd58/cookingweb:SHA
 ```
 
 Image dùng cấu hình phát triển của CookingWeb. Bước phát hành không cập nhật

@@ -22,7 +22,7 @@ jobs:
       - name: Save tested image
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker save -o cookingweb.tar cookingweb-ci:tested
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: tested-image
@@ -39,7 +39,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: tested-image
       - name: Publish tested image to GHCR
@@ -47,7 +47,7 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cookingweb"
           docker load -i cookingweb.tar
           docker tag cookingweb-ci:tested "$image:$GITHUB_SHA"
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
