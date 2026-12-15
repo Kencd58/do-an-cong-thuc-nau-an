@@ -10,7 +10,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\UnitTestCase;
 
+/** Nghiệp vụ: dữ liệu tạo/sửa món, định lượng, thời gian và thao tác ảnh. */
 class StoreRecipeRequestTest extends UnitTestCase
 {
     private function payload(array $changes = []): array
@@ -37,24 +39,47 @@ class StoreRecipeRequestTest extends UnitTestCase
         return $request;
     }
 
-    public function test_valid_creation_applies_defaults_and_discards_unvalidated_fields(): void
+    public function test_validate_creation_without_tags_defaults_to_empty_tags(): void
     {
-        $request = $this->request(['userId' => 99, 'reviewStatus' => 'approved', 'isHidden' => false,
-            'imageUrl' => 'https://example.test/forged.png', 'isAdmin' => true]);
+        // Arrange
+        $request = $this->request();
+
+        // Act
         $request->validateResolved();
-        $expected = $this->payload() + ['tagIds' => []];
+
+        // Assert
+        $this->assertSame([], $request->validated('tagIds'));
+    }
+
+    public function test_validate_creation_with_forged_system_fields_excludes_them_from_validated_data(): void
+    {
+        // Arrange: người gửi cố gán chủ bài, trạng thái duyệt và quyền quản trị.
+        $forged = ['userId' => 99, 'reviewStatus' => 'approved', 'isHidden' => false,
+            'imageUrl' => 'https://example.test/forged.png', 'isAdmin' => true];
+        $request = $this->request($forged);
+
+        // Act
+        $request->validateResolved();
         $actual = $request->validated();
-        ksort($expected);
-        ksort($actual);
-        $this->assertSame($expected, $actual);
+
+        // Assert
+        foreach (array_keys($forged) as $field) {
+            $this->assertArrayNotHasKey($field, $actual);
+        }
     }
 
     #[DataProvider('validBoundaries')]
-    public function test_valid_boundaries_are_accepted(array $changes): void
+    public function test_validate_recipe_with_valid_boundary_accepts_data(array $changes): void
     {
+        // Arrange
         $request = $this->request($changes);
+
+        // Act
         $request->validateResolved();
-        $this->assertSame($request->input('title'), $request->validated('title'));
+        $actual = $request->validated();
+
+        // Assert: toàn bộ dữ liệu hợp lệ được giữ lại, kể cả các giá trị biên.
+        $this->assertEquals($this->payload($changes) + ['tagIds' => []], $actual);
     }
 
     public static function validBoundaries(): array
@@ -75,15 +100,22 @@ class StoreRecipeRequestTest extends UnitTestCase
     }
 
     #[DataProvider('invalidInputs')]
-    public function test_invalid_recipe_data_is_rejected(array $changes, string $field): void
+    public function test_validate_recipe_with_invalid_data_throws_error_for_expected_field(array $changes, string $field): void
     {
+        // Arrange
         $request = $this->request($changes);
+        $caught = null;
+
+        // Act
         try {
             $request->validateResolved();
-            $this->fail('Invalid recipe data was accepted.');
         } catch (ValidationException $exception) {
-            $this->assertArrayHasKey($field, $exception->errors());
+            $caught = $exception;
         }
+
+        // Assert
+        $this->assertInstanceOf(ValidationException::class, $caught);
+        $this->assertArrayHasKey($field, $caught->errors());
     }
 
     public static function invalidInputs(): array
@@ -127,48 +159,97 @@ class StoreRecipeRequestTest extends UnitTestCase
         ];
     }
 
-    public function test_invalid_time_types_do_not_trigger_the_total_time_error(): void
+    public function test_validate_invalid_time_types_returns_type_errors_without_total_time_error(): void
     {
+        // Arrange
         $request = $this->request(['prepTime' => ['bad'], 'cookTime' => 'bad']);
+        $caught = null;
+
+        // Act
         try {
             $request->validateResolved();
-            $this->fail('Invalid time types were accepted.');
         } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('prepTime', $exception->errors());
-            $this->assertArrayHasKey('cookTime', $exception->errors());
-            $this->assertNotContains('Tổng thời gian chuẩn bị và nấu phải lớn hơn 0.', $exception->errors()['cookTime']);
+            $caught = $exception;
         }
+
+        // Assert
+        $this->assertInstanceOf(ValidationException::class, $caught);
+        $this->assertArrayHasKey('prepTime', $caught->errors());
+        $this->assertArrayHasKey('cookTime', $caught->errors());
+        $this->assertNotContains('Tổng thời gian chuẩn bị và nấu phải lớn hơn 0.', $caught->errors()['cookTime']);
     }
 
-    #[DataProvider('imageRemovalCases')]
-    public function test_image_removal_on_update_accepts_only_boolean_values(mixed $value, bool $valid): void
+    #[DataProvider('validImageRemovalValues')]
+    public function test_validate_update_with_boolean_image_removal_accepts_value(mixed $value): void
     {
+        // Arrange
         $request = $this->request(['removeImage' => $value], 'PUT');
-        try {
-            $request->validateResolved();
-            $this->assertTrue($valid);
-            $this->assertSame($value, $request->validated('removeImage'));
-        } catch (ValidationException $exception) {
-            $this->assertFalse($valid);
-            $this->assertArrayHasKey('removeImage', $exception->errors());
-        }
+
+        // Act
+        $request->validateResolved();
+
+        // Assert
+        $this->assertSame($value, $request->validated('removeImage'));
     }
 
-    public static function imageRemovalCases(): array
+    public static function validImageRemovalValues(): array
     {
-        return [[true, true], [false, true], [1, true], [0, true], ['1', true], ['0', true], ['yes', false], [[], false]];
+        return [[true], [false], [1], [0], ['1'], ['0']];
     }
 
-    public function test_replacing_and_removing_an_image_together_is_rejected(): void
+    #[DataProvider('invalidImageRemovalValues')]
+    public function test_validate_update_with_non_boolean_image_removal_throws_validation_exception(mixed $value): void
     {
-        // No bytes need to be written: presence of an UploadedFile exercises the cross-field rule.
-        $file = new UploadedFile(__FILE__, 'dish.png', 'image/png', null, true);
-        $request = $this->request(['removeImage' => true], 'PUT', ['image' => $file]);
+        // Arrange
+        $request = $this->request(['removeImage' => $value], 'PUT');
+        $caught = null;
+
+        // Act
         try {
             $request->validateResolved();
-            $this->fail('Conflicting image actions were accepted.');
         } catch (ValidationException $exception) {
-            $this->assertContains('Không thể vừa tải ảnh mới vừa gỡ ảnh hiện tại.', $exception->errors()['image']);
+            $caught = $exception;
         }
+
+        // Assert
+        $this->assertInstanceOf(ValidationException::class, $caught);
+        $this->assertArrayHasKey('removeImage', $caught->errors());
+    }
+
+    public static function invalidImageRemovalValues(): array
+    {
+        return [['yes'], [[]]];
+    }
+
+    #[DataProvider('imageActionCases')]
+    public function test_after_update_with_image_actions_rejects_only_replace_and_remove_together(bool $replace, bool $remove, bool $conflict): void
+    {
+        // Arrange: stub file chỉ biểu diễn có ảnh mới, không đọc/ghi file thật.
+        $file = $this->createStub(UploadedFile::class);
+        $file->method('getPath')->willReturn('virtual');
+        $request = $this->request(['removeImage' => $remove], 'PUT', $replace ? ['image' => $file] : []);
+        // Kiểm tra riêng rule nghiệp vụ after(); định dạng/upload thật thuộc feature test.
+        $validator = $this->validator->make($request->all(), []);
+        foreach ($request->after() as $callback) {
+            $validator->after($callback);
+        }
+
+        // Act
+        $failed = $validator->fails();
+
+        // Assert
+        $this->assertSame($conflict, $failed);
+        $expected = $conflict ? ['Không thể vừa tải ảnh mới vừa gỡ ảnh hiện tại.'] : [];
+        $this->assertSame($expected, $validator->errors()->get('image'));
+    }
+
+    public static function imageActionCases(): array
+    {
+        return [
+            'giữ ảnh hiện tại' => [false, false, false],
+            'chỉ thay ảnh' => [true, false, false],
+            'chỉ gỡ ảnh' => [false, true, false],
+            'vừa thay vừa gỡ bị từ chối' => [true, true, true],
+        ];
     }
 }

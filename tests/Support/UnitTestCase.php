@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Support;
 
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
@@ -16,7 +16,7 @@ use Illuminate\Validation\Factory;
 use Illuminate\Validation\PresenceVerifierInterface;
 use PHPUnit\Framework\TestCase;
 
-/** Minimal container: no application bootstrap, .env, database or filesystem writes. */
+/** Container tối thiểu dùng chung; không boot ứng dụng, đọc .env hay kết nối database. */
 abstract class UnitTestCase extends TestCase
 {
     protected Factory $validator;
@@ -35,7 +35,7 @@ abstract class UnitTestCase extends TestCase
         ]));
 
         $this->validator = new Factory(new Translator(new ArrayLoader, 'en'), $this->app);
-        // Catalog lookups are the only external dependency of the form rules.
+        // Stub danh mục thay cho truy vấn database của các rule exists.
         $catalog = ['categories' => [1], 'ingredients' => [7, 11], 'tags' => range(1, 10)];
         $presence = $this->createStub(PresenceVerifierInterface::class);
         $presence->method('getCount')->willReturnCallback(

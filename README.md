@@ -135,7 +135,9 @@ php vendor/bin/phpunit --testsuite Unit
 composer test:unit
 ```
 
-`tests/Unit` chạy PHPUnit với container tối thiểu, không khởi động ứng dụng, không đọc `.env` và không kết nối database. Các ca kiểm tra phân quyền admin/member, quyền sở hữu công thức, chống tự cấp quyền admin, chuẩn hóa bộ lọc và validation tạo/sửa công thức (giá trị biên, thời gian, nguyên liệu, bước nấu, thẻ, xung đột thay/gỡ ảnh). Tra cứu catalog dùng stub; SQL, upload thật và HTTP được kiểm tra trong feature test.
+`tests/Unit` chạy PHPUnit với container tối thiểu, không khởi động ứng dụng, không đọc `.env` và không kết nối database. Các ca kiểm tra phân quyền admin/member và validation tạo/sửa công thức (giá trị biên, thời gian, nguyên liệu, bước nấu, thẻ, xung đột thay/gỡ ảnh). Tra cứu catalog dùng stub; SQL, upload thật và HTTP được kiểm tra trong feature test.
+
+Thư mục này có **2 file test nghiệp vụ**: `StoreRecipeRequestTest` và `AccessMiddlewareTest`. Lớp hỗ trợ chung ở `tests/Support/UnitTestCase.php`, không phải một nhóm test. Mỗi test được trình bày theo Arrange–Act–Assert; xem [hướng dẫn đọc và viết unit test](docs/unit-tests.md) để đối chiếu với tài liệu hướng dẫn của trường.
 
 Chạy riêng một nhóm bằng `php vendor/bin/phpunit --testsuite Unit --filter StoreRecipeRequestTest`.
 
