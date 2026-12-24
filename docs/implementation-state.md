@@ -1,6 +1,6 @@
 # Cập nhật ảnh local ngày 02/11/2026
 
-Cloudinary SDK, binding, cấu hình `CLOUDINARY_URL` và script kiểm tra API đã được gỡ khỏi mã nguồn. RecipeController hiện lưu/thay/xóa ảnh bằng Laravel public disk tại `storage/app/public/recipes`; mọi post thiếu ảnh riêng dùng `public/images/recipe-default.png`. Các phần Cloudinary bên dưới được giữ như lịch sử của phiên bản cũ, không còn mô tả runtime hiện tại.
+Ảnh mới dùng Cloudinary PHP SDK với CLOUDINARY_URL. Ảnh local cũ vẫn được hỗ trợ. Xem README để cấu hình. Các mốc bên dưới ghi lại lịch sử dự án.
 
 # Cập nhật kiến trúc MVC ngày 13/10/2026
 

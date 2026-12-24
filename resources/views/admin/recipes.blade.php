@@ -21,7 +21,7 @@
 
     <div class="admin-review-list">
         @forelse ($recipes as $recipe)
-            @php($postImage = is_string($recipe->imageUrl) && str_starts_with($recipe->imageUrl, '/storage/') ? $recipe->imageUrl : asset('images/recipe-default.png'))
+            @php($postImage = $recipe->displayImageUrl() ?? asset('images/recipe-default.png'))
             @php($visibleTags = $recipe->tags->reject(fn ($tag) => in_array($tag->name, config('recipe.hidden_tags'), true)))
             <article class="recipe-card recipe-post admin-review-card">
                 <a class="recipe-post-header" href="{{ route('admin.recipes.show', $recipe) }}">

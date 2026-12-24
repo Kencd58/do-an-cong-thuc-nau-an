@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\Tag;
+use Cloudinary\Api\Upload\UploadApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -150,12 +151,18 @@ class RecipeController extends Controller
     private function upload(UploadedFile $file): array
     {
         try {
-            $path = $file->store('recipes', 'public');
-            if (! is_string($path) || $path === '' || strlen($path) > 255) {
-                throw new \RuntimeException('Local image storage failed.');
+            $result = app(UploadApi::class)->upload($file->getPathname(), [
+                'folder' => 'cookingweb/recipes',
+                'resource_type' => 'image',
+            ]);
+            $url = $result['secure_url'] ?? null;
+            $id = $result['public_id'] ?? null;
+            if (! is_string($url) || ! str_starts_with($url, 'https://res.cloudinary.com/') || strlen($url) > 1024
+                || ! is_string($id) || ! str_starts_with($id, 'cookingweb/recipes/') || strlen($id) > 255) {
+                throw new \RuntimeException('Invalid Cloudinary response.');
             }
 
-            return ['imageUrl' => '/storage/'.$path, 'imageId' => $path];
+            return ['imageUrl' => $url, 'imageId' => $id];
         } catch (Throwable $exception) {
             Log::warning('Recipe image storage failed.', ['exceptionType' => get_class($exception)]);
             throw new RecipeUploadException('Không thể lưu ảnh, vui lòng thử lại');
@@ -165,6 +172,17 @@ class RecipeController extends Controller
     private function destroyImage(string $imageId, string $warning): ?string
     {
         try {
+            if (str_starts_with($imageId, 'cookingweb/recipes/')) {
+                $result = app(UploadApi::class)->destroy($imageId, ['invalidate' => true]);
+
+                return in_array($result['result'] ?? null, ['ok', 'not found'], true) ? null : $warning;
+            }
+
+            // Only legacy uploads belong to the local public disk.
+            if (! preg_match('~^recipes/[\w.-]+\.(?:png|jpe?g|webp)$~iD', $imageId)) {
+                return $warning;
+            }
+
             $disk = Storage::disk('public');
             if ($disk->exists($imageId) && ! $disk->delete($imageId)) {
                 throw new \RuntimeException('Local image cleanup failed.');
@@ -172,7 +190,7 @@ class RecipeController extends Controller
 
             return null;
         } catch (Throwable $exception) {
-            Log::warning('Recipe local image cleanup failed.', ['exceptionType' => get_class($exception)]);
+            Log::warning('Recipe image cleanup failed.', ['exceptionType' => get_class($exception)]);
 
             return $warning;
         }

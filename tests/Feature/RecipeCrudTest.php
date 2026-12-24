@@ -8,6 +8,11 @@ use App\Models\Recipe;
 use App\Models\RecipeStep;
 use App\Models\Tag;
 use App\Models\User;
+use Cloudinary\Api\ApiResponse;
+use Cloudinary\Api\Upload\UploadApi;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +35,7 @@ class RecipeCrudTest extends TestCase
         $this->transactionStarted = true;
         $this->owner = User::create(['name' => 'Đầu bếp', 'email' => 'recipe-'.bin2hex(random_bytes(8)).'@example.test', 'password' => 'unused']);
         Storage::fake('public');
+        $this->mock(UploadApi::class);
     }
 
     protected function tearDown(): void
@@ -56,6 +62,16 @@ class RecipeCrudTest extends TestCase
         $this->actingAs($this->owner)->post('/recipes', $this->payload($changes))->assertSessionHasNoErrors()->assertSessionHas('success');
 
         return Recipe::where('userId', $this->owner->id)->orderByDesc('id')->firstOrFail();
+    }
+
+    private function expectUpload(): void
+    {
+        app(UploadApi::class)->shouldReceive('upload')->once()
+            ->with(Mockery::on(fn ($path) => is_file($path)), ['folder' => 'cookingweb/recipes', 'resource_type' => 'image'])
+            ->andReturn(new ApiResponse([
+                'public_id' => 'cookingweb/recipes/dish',
+                'secure_url' => 'https://res.cloudinary.com/demo/image/upload/cookingweb/recipes/dish.png',
+            ], []));
     }
 
     private function image(): UploadedFile
@@ -96,13 +112,29 @@ class RecipeCrudTest extends TestCase
         $this->get('/')->assertOk()->assertSee($recipe->title);
     }
 
-    public function test_rec02_upload_stores_image_locally_and_returns_public_path(): void
+    public function test_rec02_upload_stores_cloudinary_url_and_public_id(): void
     {
+        $this->app->forgetInstance(UploadApi::class);
+        config(['services.cloudinary.url' => 'cloudinary://123456:dummy@demo']);
+        $transport = new MockHandler([
+            new Response(200, [], json_encode([
+                'public_id' => 'cookingweb/recipes/dish',
+                'secure_url' => 'https://res.cloudinary.com/demo/image/upload/cookingweb/recipes/dish.png',
+            ])),
+            new Response(200, [], '{"result":"ok"}'),
+        ]);
+        $api = app(UploadApi::class);
+        $api->setHttpClient(new Client(['handler' => $transport]));
+        $this->app->instance(UploadApi::class, $api);
         $recipe = $this->createRecipe(['image' => $this->image()]);
-        $this->assertStringStartsWith('recipes/', $recipe->imageId);
-        $this->assertSame('/storage/'.$recipe->imageId, $recipe->imageUrl);
-        Storage::disk('public')->assertExists($recipe->imageId);
+        $this->assertSame('/v1_1/demo/image/upload', $transport->getLastRequest()->getUri()->getPath());
+        $this->assertSame('cookingweb/recipes/dish', $recipe->imageId);
+        $this->assertSame('https://res.cloudinary.com/demo/image/upload/cookingweb/recipes/dish.png', $recipe->imageUrl);
+        Storage::disk('public')->assertMissing($recipe->imageId);
         $this->get('/recipes/'.$recipe->id)->assertSee($recipe->imageUrl, false);
+        $this->get('/recipes/'.$recipe->id.'/edit')->assertSee($recipe->imageUrl, false);
+        $this->delete('/recipes/'.$recipe->id)->assertSessionHas('success')->assertSessionMissing('warning');
+        $this->assertSame('/v1_1/demo/image/destroy', $transport->getLastRequest()->getUri()->getPath());
     }
 
     public function test_rec03_invalid_inputs_never_write_or_upload(): void
@@ -152,13 +184,16 @@ class RecipeCrudTest extends TestCase
         $recipe = $this->withExistingImage();
         $this->put('/recipes/'.$recipe->id, $this->payload())->assertSessionHas('success');
         $this->assertSame('recipes/old.png', $recipe->fresh()->imageId);
+        $this->expectUpload();
         $this->post('/recipes/'.$recipe->id, $this->payload(['_method' => 'PUT', 'image' => $this->image(), 'steps' => [['instruction' => 'Bước mới']]]))
             ->assertSessionHasNoErrors()->assertRedirect('/recipes/'.$recipe->id);
         $newImageId = $recipe->fresh()->imageId;
         $this->assertNotSame('recipes/old.png', $newImageId);
         $this->assertSame('Bước mới', $recipe->fresh()->steps->sole()->instruction);
         Storage::disk('public')->assertMissing('recipes/old.png');
-        Storage::disk('public')->assertExists($newImageId);
+        $this->assertSame('cookingweb/recipes/dish', $newImageId);
+        app(UploadApi::class)->shouldReceive('destroy')->once()->with($newImageId, ['invalidate' => true])
+            ->andReturn(new ApiResponse(['result' => 'ok'], []));
         $this->put('/recipes/'.$recipe->id, $this->payload(['removeImage' => 1]))->assertSessionHas('success');
         $this->assertNull($recipe->fresh()->imageId);
         $this->assertNull($recipe->fresh()->imageUrl);
@@ -180,16 +215,17 @@ class RecipeCrudTest extends TestCase
         $this->assertSame('recipes/old.png', $recipe->fresh()->imageId);
     }
 
-    public function test_rec06_local_upload_replaces_existing_image_without_external_service(): void
+    public function test_rec06_cloud_upload_replaces_legacy_image(): void
     {
         $recipe = $this->withExistingImage();
+        $this->expectUpload();
         $this->from('/recipes/'.$recipe->id.'/edit')->post('/recipes/'.$recipe->id, $this->payload(['_method' => 'PUT', 'title' => 'Changed', 'image' => $this->image()]))
             ->assertSessionHasNoErrors()->assertRedirect('/recipes/'.$recipe->id);
         $updated = $recipe->fresh();
         $this->assertSame('Changed', $updated->title);
-        $this->assertStringStartsWith('recipes/', $updated->imageId);
+        $this->assertSame('cookingweb/recipes/dish', $updated->imageId);
         Storage::disk('public')->assertMissing('recipes/old.png');
-        Storage::disk('public')->assertExists($updated->imageId);
+        Storage::disk('public')->assertMissing($updated->imageId);
     }
 
     public function test_rec07_cleanup_failure_reports_success_with_warning(): void
@@ -291,12 +327,23 @@ class RecipeCrudTest extends TestCase
         $this->assertCount(0, $recipe->fresh()->steps);
     }
 
-    public function test_local_image_storage_needs_no_external_configuration(): void
+    public function test_failed_cloud_upload_keeps_previous_image(): void
     {
-        $this->createRecipe();
-        $recipe = $this->createRecipe(['title' => 'Món có ảnh local', 'image' => $this->image()]);
-        $this->assertStringStartsWith('/storage/recipes/', $recipe->imageUrl);
-        Storage::disk('public')->assertExists($recipe->imageId);
+        $recipe = $this->withExistingImage();
+        app(UploadApi::class)->shouldReceive('upload')->once()->andThrow(new \RuntimeException('unavailable'));
+        $this->post('/recipes/'.$recipe->id, $this->payload(['_method' => 'PUT', 'image' => $this->image()]))
+            ->assertSessionHasErrors('image');
+        $this->assertSame('recipes/old.png', $recipe->fresh()->imageId);
+        Storage::disk('public')->assertExists('recipes/old.png');
+    }
+
+    public function test_missing_cloud_config_allows_text_only_recipes(): void
+    {
+        $this->app->forgetInstance(UploadApi::class);
+        config(['services.cloudinary.url' => null]);
+        $recipe = $this->createRecipe();
+        $this->post('/recipes', $this->payload(['image' => $this->image()]))->assertSessionHasErrors('image');
+        $this->assertNull($recipe->imageId);
     }
 
     public function test_invalid_input_types_can_be_redisplayed_without_server_error(): void

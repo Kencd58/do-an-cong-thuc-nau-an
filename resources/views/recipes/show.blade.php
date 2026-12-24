@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $recipe->title)
 @section('content')
-    @php($recipeImage = is_string($recipe->imageUrl) && str_starts_with($recipe->imageUrl, '/storage/') ? $recipe->imageUrl : asset('images/recipe-default.png'))
+    @php($recipeImage = $recipe->displayImageUrl() ?? asset('images/recipe-default.png'))
     <article class="recipe-detail">
         <a class="back-link" href="{{ route('recipes.index') }}" data-back-link>
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>

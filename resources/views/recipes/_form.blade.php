@@ -8,7 +8,7 @@
     $ingredientRows = is_array($ingredientRows) ? $ingredientRows : [];
     $stepRows = is_array($stepRows) ? $stepRows : [[]];
     $selectedTags = is_array($selectedTags) ? $selectedTags : [];
-    $localImageUrl = is_string($recipe->imageUrl) && str_starts_with($recipe->imageUrl, '/storage/') ? $recipe->imageUrl : null;
+    $currentImageUrl = $recipe->displayImageUrl();
 @endphp
 <section class="form-section" data-form-section="basic">
     <div class="section-heading"><div><h2>Thông tin món ăn</h2><p>Giúp mọi người hình dung món ăn trước khi bắt đầu nấu.</p></div><span class="section-error-badge" data-section-error hidden></span></div>
@@ -93,7 +93,7 @@
         @include('recipes._error', ['field' => 'tagIds'])
     </fieldset>
     <div class="field image-field"><label for="image">Ảnh món ăn (tùy chọn)</label>
-        @if ($localImageUrl)<img class="image-preview" src="{{ $localImageUrl }}" data-recipe-image data-fallback="{{ asset('images/recipe-default.png') }}" alt="Ảnh món ăn hiện tại">@endif
+        @if ($currentImageUrl)<img class="image-preview" src="{{ $currentImageUrl }}" data-recipe-image data-fallback="{{ asset('images/recipe-default.png') }}" alt="Ảnh món ăn hiện tại">@endif
         <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-hint image-error">
         <p class="field-hint" id="image-hint">JPEG, PNG hoặc WebP, tối đa 2 MB. Không chọn ảnh mới sẽ giữ ảnh hiện tại.</p>
         @if ($hasOld)<p class="field-hint">Nếu muốn tải ảnh lên, vui lòng chọn lại file ảnh.</p>@endif

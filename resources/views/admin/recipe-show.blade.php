@@ -2,7 +2,7 @@
 @section('title', $recipe->title)
 @section('section', 'CHI TIẾT CÔNG THỨC')
 @section('content')
-    @php($postImage = is_string($recipe->imageUrl) && str_starts_with($recipe->imageUrl, '/storage/') ? $recipe->imageUrl : asset('images/recipe-default.png'))
+    @php($postImage = $recipe->displayImageUrl() ?? asset('images/recipe-default.png'))
     @php($backStatus = $recipe->reviewStatus === 'pending' ? 'pending' : 'all')
     <a class="admin-detail-back" href="{{ route('admin.recipes.index', ['status' => $backStatus]) }}">← Quay lại danh sách công thức</a>
     <div class="admin-page-heading admin-detail-heading"><div><p class="admin-kicker">{{ $recipe->category->name }} · {{ $recipe->createdAt?->format('d/m/Y H:i') ?? 'Chưa rõ ngày đăng' }}</p><h1>{{ $recipe->title }}</h1><p>Đăng bởi {{ $recipe->user->name }} · {{ $recipe->user->email }}</p></div>

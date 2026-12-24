@@ -1,6 +1,6 @@
 # Bếp Nhà — website công thức nấu ăn
 
-Laravel 12 + Blade theo MVC; nghiệp vụ công thức và ảnh local được xử lý trực tiếp trong RecipeController. Chức năng: tài khoản, công thức công khai, ảnh lưu trên public disk, tìm/lọc/phân trang, đánh giá và bình luận. Ứng dụng không cần API hoặc khóa dịch vụ ảnh bên ngoài. Xem [báo cáo kiểm thử](docs/test-report/report.md), [trạng thái triển khai](docs/implementation-state.md) và [hợp đồng/schema](docs/contracts.md).
+Laravel 12 + Blade theo MVC. RecipeController tải ảnh công thức mới lên Cloudinary và vẫn hỗ trợ ảnh local cũ. Xem [báo cáo kiểm thử](docs/test-report/report.md), [trạng thái triển khai](docs/implementation-state.md) và [hợp đồng/schema](docs/contracts.md).
 
 ## Runtime và thư mục chạy lệnh
 
@@ -119,9 +119,17 @@ Hai tài khoản `sample.minh@example.test` (Bếp Minh) và `sample.an@example.
 
 Chạy lại tìm theo email, userId/title, recipeId/userId, nội dung bình luận cố định; không nhân đôi hoặc reset nội dung/mật khẩu đã đổi. Email demo thuộc tài khoản khác khiến toàn bộ lượt seed bị từ chối/rollback. Không truncate, không gọi dịch vụ ngoài, không tự seed catalog; ngoài local/testing bị chặn kể cả `--force`.
 
-## Ảnh công thức lưu local
+## Ảnh công thức trên Cloudinary
 
-JPEG/PNG/WebP tối đa 2 MB được lưu trong `storage/app/public/recipes`. Chạy `php artisan storage:link` một lần để tạo đường dẫn `public/storage`. Không cần Cloudinary, API key hoặc kết nối mạng.
+Sau khi chạy `composer install`, vào Cloudinary Console → Settings → API Keys. Điền thông tin của cùng một môi trường vào `.env` trên máy chạy Laravel rồi chạy `php artisan config:clear`.
+
+```dotenv
+CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+```
+
+Giữ bí mật chuỗi này. Khi chạy Docker, đặt biến trong môi trường container web (Compose của dự án đọc `.docker-local/app.env`) và tạo lại container sau khi cập nhật image.
+
+Ảnh JPEG/PNG/WebP tối đa 2 MB được tải lên `cookingweb/recipes`. Database lưu `secure_url` và `public_id`. Khi thiếu cấu hình, vẫn có thể đăng bài không kèm ảnh. Với ảnh cũ, giữ `storage/app/public/recipes` và chạy `php artisan storage:link` nếu chưa tạo liên kết.
 
 Không chọn file khi sửa sẽ giữ ảnh; chọn gỡ để bỏ ảnh, không vừa thay vừa gỡ. Lỗi lưu giữ dữ liệu cũ; lỗi dọn ảnh sau lưu/xóa trả cảnh báo. RecipeController ghi DB tuần tự, lỗi giữa chừng có thể để lại dữ liệu một phần. Mọi post không có ảnh riêng đều hiển thị `public/images/recipe-default.png`.
 
@@ -155,7 +163,7 @@ php artisan test --no-ansi
 composer check-platform-reqs
 ```
 
-Tạo DB trước nếu tài khoản test không có quyền CREATE DATABASE. `.env.testing`: APP_ENV=testing, DB_HOST=127.0.0.1, DB_DATABASE=recipe_test, DB_URL trống. Script chuẩn bị đọc env testing, ép host local/recipe_test. PHPUnit cũng ép DB này, TestCase xác nhận DB thực tế trước transaction. Các fixture rollback; không RefreshDatabase, không phụ thuộc DemoSeeder ngoài chính ca kiểm thử seeder. Test ảnh dùng public disk giả lập, không gọi mạng.
+Tạo DB trước nếu tài khoản test không có quyền CREATE DATABASE. `.env.testing`: APP_ENV=testing, DB_HOST=127.0.0.1, DB_DATABASE=recipe_test, DB_URL trống. Script chuẩn bị đọc env testing, ép host local/recipe_test. PHPUnit cũng ép DB này, TestCase xác nhận DB thực tế trước transaction. Các fixture rollback; không RefreshDatabase, không phụ thuộc DemoSeeder ngoài chính ca kiểm thử seeder. Test ảnh dùng Cloudinary và public disk giả lập, không gọi mạng.
 
 CSRF thật cần middleware trên server. Mở PowerShell riêng tại checkout thử nghiệm:
 

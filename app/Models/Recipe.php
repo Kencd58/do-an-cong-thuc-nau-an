@@ -18,6 +18,14 @@ class Recipe extends Model
 
     protected $fillable = ['userId', 'title', 'description', 'categoryId', 'prepTime', 'cookTime', 'servings', 'difficulty', 'imageUrl', 'imageId', 'isHidden', 'reviewStatus'];
 
+    public function displayImageUrl(): ?string
+    {
+        $url = $this->imageUrl;
+
+        return is_string($url) && (str_starts_with($url, '/storage/') || str_starts_with($url, 'https://res.cloudinary.com/'))
+            ? $url : null;
+    }
+
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         $query->withAvg('ratings', 'score')->withCount('ratings');
