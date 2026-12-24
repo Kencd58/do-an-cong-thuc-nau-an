@@ -57,6 +57,10 @@
                             <span>Tìm kiếm</span>
                         </a>
                     @endif
+                    <a href="{{ route('recipes.rankings') }}" @if(request()->routeIs('recipes.rankings')) aria-current="page" @endif>
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5M18 5h4v2a5 5 0 0 1-5 5M12 15v5M8 21h8"/></svg>
+                        <span>Bảng xếp hạng</span>
+                    </a>
                     @auth
                         @if (! auth()->user()->isAdmin && Route::has('my.recipes.index'))
                             <a href="{{ route('my.recipes.index') }}" @if(request()->routeIs('my.recipes.index')) aria-current="page" @endif>

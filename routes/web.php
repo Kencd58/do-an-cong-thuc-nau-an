@@ -6,10 +6,12 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MyRecipeController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\RecipeRankingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [RecipeController::class, 'home'])->name('home');
 Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
+Route::get('/rankings', RecipeRankingController::class)->name('recipes.rankings');
 
 Route::middleware(['auth', 'member'])->group(function () {
     Route::put('/recipes/{recipe}/rating', [RatingController::class, 'update'])->whereNumber('recipe')->name('recipes.rating.update');
