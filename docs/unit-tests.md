@@ -45,7 +45,7 @@ Tên test mô tả **phương thức/hành vi + điều kiện + kết quả mon
 | Không thực hiện hành động khi sai quyền (phần 6) | Callback `$next` được đếm: đúng quyền một lần, sai quyền không lần nào |
 | Độc lập và lặp lại được (F.I.R.S.T, phần 9) | Tạo đối tượng riêng mỗi test, không dùng dữ liệu website, thời gian chờ hay giá trị ngẫu nhiên làm đầu vào |
 
-Catalog giả lập gồm danh mục `1`, nguyên liệu `7` và `11`, thẻ `1` đến `10`. Các ID ngoài catalog bị từ chối bởi stub. Đây là dữ liệu để kiểm tra quy tắc, không phải khẳng định những ID đó tồn tại trong SQLite thật.
+Catalog giả lập gồm danh mục `1`, nguyên liệu `1` đến `51`, thẻ `1` đến `11`. Các ID ngoài catalog bị từ chối bởi stub. Đây là dữ liệu để kiểm tra quy tắc, không phải khẳng định những ID đó tồn tại trong SQLite thật.
 
 Quy tắc xung đột ảnh dùng stub `UploadedFile` và gọi validator với callback `after()` thật. Bốn trường hợp gồm giữ ảnh, chỉ thay, chỉ gỡ, vừa thay vừa gỡ. Test này không đọc hay ghi ảnh thật; xác thực định dạng, dung lượng và lưu file thuộc feature test.
 

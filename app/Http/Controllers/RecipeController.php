@@ -32,6 +32,18 @@ class RecipeController extends Controller
         ]);
     }
 
+    public function spin(): \Illuminate\Http\JsonResponse
+    {
+        $choices = Recipe::where('reviewStatus', 'approved')->where('isHidden', false)
+            ->inRandomOrder()->limit(6)->get(['id', 'title'])
+            ->map(fn (Recipe $recipe) => [
+                'title' => $recipe->title,
+                'url' => route('recipes.show', $recipe),
+            ]);
+
+        return response()->json($choices)->header('Cache-Control', 'no-store');
+    }
+
     public function index(ListRecipeRequest $request): View
     {
         $filters = $request->validated();

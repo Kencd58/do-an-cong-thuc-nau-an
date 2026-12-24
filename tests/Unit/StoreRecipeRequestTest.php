@@ -68,6 +68,16 @@ class StoreRecipeRequestTest extends UnitTestCase
         }
     }
 
+    public function test_update_keeps_valid_edits_and_excludes_system_fields(): void
+    {
+        $changes = ['title' => 'Canh rau củ', 'tagIds' => [1]];
+        $request = $this->request($changes + ['userId' => 99, 'reviewStatus' => 'approved', 'isHidden' => false], 'PUT');
+
+        $request->validateResolved();
+
+        $this->assertEquals($this->payload($changes), $request->validated());
+    }
+
     #[DataProvider('validBoundaries')]
     public function test_validate_recipe_with_valid_boundary_accepts_data(array $changes): void
     {
@@ -82,9 +92,24 @@ class StoreRecipeRequestTest extends UnitTestCase
         $this->assertEquals($this->payload($changes) + ['tagIds' => []], $actual);
     }
 
+    private static function ingredients(int $count): array
+    {
+        return array_map(fn (int $id) => [
+            'ingredientId' => $id, 'quantity' => 1, 'unit' => 'g',
+        ], range(1, $count));
+    }
+
     public static function validBoundaries(): array
     {
-        return [
+        $units = [];
+        foreach (['g', 'kg', 'ml', 'l', 'muỗng cà phê', 'muỗng canh', 'cái', 'quả', 'nhánh', 'lát'] as $unit) {
+            $units["unit $unit"] = [['ingredients' => [['ingredientId' => 7, 'quantity' => 1, 'unit' => $unit]]]];
+        }
+
+        return $units + [
+            '50 distinct ingredients' => [['ingredients' => self::ingredients(50)]],
+            'explicit empty tags' => [['tagIds' => []]],
+            'one tag' => [['tagIds' => [1]]],
             'minimum fields' => [['title' => 'Món', 'prepTime' => 0, 'cookTime' => 1, 'servings' => 1,
                 'ingredients' => [['ingredientId' => 7, 'quantity' => '0.001', 'unit' => 'g']]]],
             'maximum fields' => [['title' => str_repeat('ế', 150), 'description' => str_repeat('ế', 2000),
@@ -121,6 +146,22 @@ class StoreRecipeRequestTest extends UnitTestCase
     public static function invalidInputs(): array
     {
         return [
+            'category required' => [['categoryId' => null], 'categoryId'],
+            'difficulty required' => [['difficulty' => ''], 'difficulty'],
+            'preparation required' => [['prepTime' => null], 'prepTime'],
+            'cooking required' => [['cookTime' => null], 'cookTime'],
+            'negative cooking' => [['cookTime' => -1], 'cookTime'],
+            'fractional preparation' => [['prepTime' => 1.5], 'prepTime'],
+            'text preparation' => [['prepTime' => 'abc'], 'prepTime'],
+            'text cooking' => [['cookTime' => 'abc'], 'cookTime'],
+            'servings required' => [['servings' => null], 'servings'],
+            'fractional servings' => [['servings' => 1.5], 'servings'],
+            'text servings' => [['servings' => 'abc'], 'servings'],
+            'ingredient required' => [['ingredients' => [['quantity' => 1, 'unit' => 'g']]], 'ingredients.0.ingredientId'],
+            'quantity required' => [['ingredients' => [['ingredientId' => 7, 'unit' => 'g']]], 'ingredients.0.quantity'],
+            'tiny quantity' => [['ingredients' => [['ingredientId' => 7, 'quantity' => '0.0009', 'unit' => 'g']]], 'ingredients.0.quantity'],
+            'text quantity' => [['ingredients' => [['ingredientId' => 7, 'quantity' => 'abc', 'unit' => 'g']]], 'ingredients.0.quantity'],
+            'unit required' => [['ingredients' => [['ingredientId' => 7, 'quantity' => 1]]], 'ingredients.0.unit'],
             'title required' => [['title' => ''], 'title'],
             'short title' => [['title' => 'ab'], 'title'],
             'long title' => [['title' => str_repeat('ế', 151)], 'title'],
@@ -138,7 +179,7 @@ class StoreRecipeRequestTest extends UnitTestCase
             'too many servings' => [['servings' => 101], 'servings'],
             'unknown difficulty' => [['difficulty' => 'expert'], 'difficulty'],
             'ingredients required' => [['ingredients' => []], 'ingredients'],
-            'too many ingredients' => [['ingredients' => array_fill(0, 51, ['ingredientId' => 7, 'quantity' => 1, 'unit' => 'g'])], 'ingredients'],
+            'too many ingredients' => [['ingredients' => self::ingredients(51)], 'ingredients'],
             'duplicate ingredient' => [['ingredients' => array_fill(0, 2, ['ingredientId' => 7, 'quantity' => 1, 'unit' => 'g'])], 'ingredients.0.ingredientId'],
             'unknown ingredient' => [['ingredients' => [['ingredientId' => 999, 'quantity' => 1, 'unit' => 'g']]], 'ingredients.0.ingredientId'],
             'quantity below minimum' => [['ingredients' => [['ingredientId' => 7, 'quantity' => 0, 'unit' => 'g']]], 'ingredients.0.quantity'],

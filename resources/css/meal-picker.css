@@ -1,0 +1,91 @@
+.meal-prompt, .meal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.meal-prompt {
+    width: min(100%, 720px);
+    margin: 0 auto 24px;
+    padding: 14px 18px;
+    background: #f7e6c5;
+    border-block: 1px solid #dcc296;
+    color: var(--wood);
+    font: bold italic 24px var(--font-display);
+}
+.meal-prompt .button { font-family: "Segoe UI", sans-serif; font-style: normal; }
+#meal-picker {
+    width: min(440px, 94vw);
+    padding: 32px 14px 24px;
+    text-align: center;
+    color: var(--ink);
+    background: #fff9ed;
+    border: 1px solid #dcb882;
+    border-radius: 20px;
+}
+#meal-picker::backdrop { background: #241707a8; }
+#meal-picker [hidden] { display: none; }
+#meal-picker form button {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    color: var(--wood);
+}
+#meal-picker h2 { font: bold italic 30px var(--font-display); margin: 0; }
+#meal-picker p { font-weight: 600; overflow-wrap: anywhere; margin: 20px 0; }
+#meal-picker a, .meal-prompt .button { background: var(--wood); border-color: var(--wood); }
+#meal-picker a:hover, .meal-prompt .button:hover { background: var(--wood-deep); }
+.meal-plate {
+    position: relative;
+    width: min(100%, 350px);
+    aspect-ratio: 1;
+    margin: 26px auto 0;
+    border-radius: 50%;
+    border: 6px solid #fff4d8;
+    box-shadow: 0 0 0 2px #bd8745, 0 5px 14px #56341a33;
+    container-type: inline-size;
+}
+.meal-plate::before, .meal-plate::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+}
+.meal-plate::before {
+    top: -17px;
+    transform: translateX(-50%);
+    border: 13px solid transparent;
+    border-top: 30px solid #bf421b;
+    border-bottom: 0;
+    filter: drop-shadow(0 2px 1px #fff);
+}
+.meal-plate::after {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d99c49;
+    border: 4px solid #fff2cf;
+}
+.meal-wheel { position: absolute; inset: 0; border-radius: 50%; }
+.meal-wheel span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46%;
+    padding-left: 12%;
+    transform-origin: left center;
+    translate: 0 -50%;
+    font: 600 4.2cqw/1.25 "Segoe UI", sans-serif;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}

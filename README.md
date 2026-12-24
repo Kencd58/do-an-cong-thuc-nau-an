@@ -2,6 +2,8 @@
 
 Laravel 12 + Blade theo MVC. RecipeController tải ảnh công thức mới lên Cloudinary và vẫn hỗ trợ ảnh local cũ. Xem [báo cáo kiểm thử](docs/test-report/report.md), [trạng thái triển khai](docs/implementation-state.md) và [hợp đồng/schema](docs/contracts.md).
 
+Hướng dẫn dành cho AI và ngữ cảnh tiếp tục phát triển dự án nằm trong [AGENTS.md](AGENTS.md).
+
 ## Runtime và thư mục chạy lệnh
 
 Đã kiểm thử Windows/XAMPP PHP **8.2.12**, MariaDB **10.4.32**, Laravel **12.69.3**, Composer **2.10.3**, Node **24.21.0**, npm **11.19.0**, Vite **7.3.7**. Dùng lockfile; không cần Laravel toàn cục. `storage` và `bootstrap/cache` cần quyền ghi.

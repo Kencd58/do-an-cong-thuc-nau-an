@@ -1,5 +1,7 @@
 @charset "UTF-8";
 
+@import "./meal-picker.css";
+
 :root {
     color-scheme: light;
     font-family: "Be Vietnam Pro", "Segoe UI Variable", "Segoe UI", Arial, sans-serif;

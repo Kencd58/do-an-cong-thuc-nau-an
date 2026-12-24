@@ -1,3 +1,5 @@
+import './meal-picker';
+
 document.querySelectorAll('[data-recipe-image]').forEach(image => {
     const fallback = () => {
         if (image.dataset.fallbackUsed) return;

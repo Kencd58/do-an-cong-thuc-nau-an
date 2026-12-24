@@ -36,7 +36,7 @@ abstract class UnitTestCase extends TestCase
 
         $this->validator = new Factory(new Translator(new ArrayLoader, 'en'), $this->app);
         // Stub danh mục thay cho truy vấn database của các rule exists.
-        $catalog = ['categories' => [1], 'ingredients' => [7, 11], 'tags' => range(1, 10)];
+        $catalog = ['categories' => [1], 'ingredients' => range(1, 51), 'tags' => range(1, 11)];
         $presence = $this->createStub(PresenceVerifierInterface::class);
         $presence->method('getCount')->willReturnCallback(
             fn ($table, $column, $value) => $column === 'id' && in_array($value, $catalog[$table] ?? []) ? 1 : 0

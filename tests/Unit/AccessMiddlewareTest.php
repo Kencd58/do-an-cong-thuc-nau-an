@@ -79,6 +79,8 @@ class AccessMiddlewareTest extends UnitTestCase
     public static function deniedRoles(): array
     {
         return [
+            'unknown role denied admin access' => [EnsureUserIsAdmin::class, 2],
+            'unknown role denied member access' => [EnsureUserIsMember::class, 2],
             'khách không được vào quản trị' => [EnsureUserIsAdmin::class, null],
             'thành viên không được vào quản trị' => [EnsureUserIsAdmin::class, 0],
             'khách không được đăng bài' => [EnsureUserIsMember::class, null],

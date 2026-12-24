@@ -10,6 +10,7 @@ use App\Http\Controllers\RecipeRankingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [RecipeController::class, 'home'])->name('home');
+Route::get('/recipes/spin', [RecipeController::class, 'spin'])->name('recipes.spin');
 Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
 Route::get('/rankings', RecipeRankingController::class)->name('recipes.rankings');
 
