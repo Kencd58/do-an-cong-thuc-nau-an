@@ -35,21 +35,6 @@ class RatingController extends Controller
         return redirect($url)->with('success', 'Đã lưu đánh giá của bạn.');
     }
 
-    public function destroy(Request $request, Recipe $recipe): RedirectResponse
-    {
-        abort_if((int) $request->user()->id === (int) $recipe->userId, 403);
-        $url = route('recipes.show', $recipe).'#ratings';
-        try {
-            $recipe->ratings()->where('userId', $request->user()->id)->delete();
-        } catch (QueryException $exception) {
-            $this->logFailure($exception, $recipe, 'delete');
-
-            return redirect($url)->with('error', 'Chưa gỡ được đánh giá. Vui lòng thử lại.');
-        }
-
-        return redirect($url)->with('success', 'Đã gỡ đánh giá của bạn.');
-    }
-
     private function logFailure(QueryException $exception, Recipe $recipe, string $operation): void
     {
         Log::error('Rating write failed.', ['operation' => $operation, 'recipeId' => $recipe->id,

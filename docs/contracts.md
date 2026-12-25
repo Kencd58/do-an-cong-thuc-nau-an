@@ -59,7 +59,6 @@ Tất cả request ghi có CSRF. ID số, thiếu bản ghi 404. Bình luận kh
 | GET/POST | /login | login / login.store | Guest |
 | POST | /logout | logout | Auth |
 | PUT | /recipes/{recipe}/rating | recipes.rating.update | Auth, không owner recipe |
-| DELETE | /recipes/{recipe}/rating | recipes.rating.destroy | Auth, không owner recipe |
 | POST | /recipes/{recipe}/comments | recipes.comments.store | Auth |
 | PUT | /recipes/{recipe}/comments/{comment} | recipes.comments.update | Tác giả comment |
 | DELETE | /recipes/{recipe}/comments/{comment} | recipes.comments.destroy | Tác giả comment |

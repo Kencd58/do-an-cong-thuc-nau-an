@@ -9,6 +9,7 @@ if (picker) {
     const colors = ['#365442', '#f5cf88', '#963f28', '#ffe6bc', '#59402f', '#edb568'];
     let request;
     let animation;
+    let rotation = 0;
 
     function draw(choices, step) {
         wheel.replaceChildren();
@@ -31,7 +32,7 @@ if (picker) {
         const controller = new AbortController();
         request = controller;
         spin.disabled = true;
-        plate.hidden = link.hidden = true;
+        link.hidden = true;
         result.textContent = 'Đang tìm món…';
         spin.textContent = 'Thử lại';
         try {
@@ -49,9 +50,11 @@ if (picker) {
             draw(choices, step);
             result.textContent = 'Đang quay…';
             spin.textContent = 'Quay lại';
-            const angle = 1440 - index * step;
+            const start = rotation;
+            const target = (360 - index * step) % 360;
+            const angle = start + 1440 + (target - start % 360 + 360) % 360;
             animation = wheel.animate([
-                { transform: 'rotate(0deg)' },
+                { transform: 'rotate(' + start + 'deg)' },
                 { transform: 'rotate(' + angle + 'deg)' },
             ], {
                 duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3200,
@@ -60,6 +63,10 @@ if (picker) {
             });
             await animation.finished;
             if (controller.signal.aborted) return;
+            rotation = angle % 360;
+            wheel.style.transform = 'rotate(' + rotation + 'deg)';
+            animation.cancel();
+            animation = null;
             result.textContent = choices[index].title;
             link.href = choices[index].url;
             link.hidden = false;

@@ -39,8 +39,9 @@ async page => {
         await writer.locator('#rating-score-5').check();
         await Promise.all([writer.waitForNavigation(), writer.getByRole('button', {name: 'Cập nhật đánh giá', exact: true}).click()]);
         check((await writer.locator('.rating-summary').innerText()).includes('5.0'), 'Rating update failed');
-        await Promise.all([writer.waitForNavigation(), writer.getByRole('button', {name: 'Gỡ đánh giá', exact: true}).click()]);
-        check((await writer.locator('.rating-summary').innerText()).includes('Chưa có đánh giá'), 'Rating delete failed');
+        check(await writer.getByRole('button', {name: 'Gỡ đánh giá', exact: true}).count() === 0, 'Rating removal button remains');
+        const removedRatingRoute = await writer.request.post(`${recipeUrl}/rating`, {maxRedirects: 0, form: {_token: token, _method: 'DELETE'}});
+        check(removedRatingRoute.status() === 405, 'Rating removal endpoint remains');
         await writer.request.post(`${recipeUrl}/rating`, {maxRedirects: 0, form: {_token: token, _method: 'PUT', score: 4}});
         await writer.goto(recipeUrl);
         await writer.locator('#comment-content').fill('<script>window.interactionXss=1</script> Món này ngon!');
@@ -90,7 +91,7 @@ async page => {
         await Promise.all([writer.waitForNavigation(), writer.locator('.comment').first().getByRole('button', {name: 'Xóa bình luận', exact: true}).click()]);
         check(deletes === 1, 'Delete request count wrong');
         const remainingAction = await writer.locator('.comment form[id^="comment-edit-"]').first().getAttribute('action');
-        for (const [url, method] of [[`${recipeUrl}/rating`, 'PUT'], [`${recipeUrl}/rating`, 'DELETE'], [`${recipeUrl}/comments`, 'POST'], [remainingAction, 'PUT'], [remainingAction, 'DELETE']]) {
+        for (const [url, method] of [[`${recipeUrl}/rating`, 'PUT'], [`${recipeUrl}/comments`, 'POST'], [remainingAction, 'PUT'], [remainingAction, 'DELETE']]) {
             for (const csrf of [null, 'invalid-token']) {
                 const form = {_method: method, score: 3, content: 'CSRF must fail'};
                 if (csrf !== null) form._token = csrf;
@@ -106,7 +107,7 @@ async page => {
         check(await writer.locator('.comment').count() === 10, 'Guest cannot read comments');
         check(await writer.locator('.star-rating, #comment-content').count() === 0, 'Guest sees write forms');
         check(errors.length === 0, 'JavaScript errors: ' + errors.join(', '));
-        return {passed: true, widths: [375, 1440], checks: ['rating create/update/remove', 'comment create/edit/delete', '12 comments, pagination 10/2', 'isolated validation errors on page 2', 'escaped script', 'cancel and confirm delete', 'five endpoints reject missing and invalid CSRF with 419', 'owner and guest controls', 'no overflow or JavaScript errors']};
+        return {passed: true, widths: [375, 1440], checks: ['rating create/update, removal disabled', 'comment create/edit/delete', '12 comments, pagination 10/2', 'isolated validation errors on page 2', 'escaped script', 'cancel and confirm delete', 'four endpoints reject missing and invalid CSRF with 419', 'owner and guest controls', 'no overflow or JavaScript errors']};
     } finally {
         if (recipeUrl) {
             const response = await page.request.post(recipeUrl, {maxRedirects: 0, form: {_token: ownerToken, _method: 'DELETE'}});

@@ -37,6 +37,7 @@ Giữ MVC hiện có. Nghiệp vụ công thức nằm trực tiếp trong contr
 - `pending`, `approved`, `rejected` là trạng thái duyệt; `isHidden` là cờ riêng. Giữ tên cột camelCase và quan hệ hiện có, thay đổi schema bằng migration mới.
 - Validation quan trọng: tên 3-150 ký tự; khẩu phần 1-100; thời gian mỗi phần 0-1440 phút và tổng lớn hơn 0; phải có nguyên liệu/bước nấu. Xem Form Request để biết toàn bộ giới hạn.
 - Điểm đánh giá 1-5, không tự đánh giá món của mình. Giữ kiểm tra quyền và CSRF của ứng dụng.
+- Đánh giá chỉ được tạo/cập nhật, không còn chức năng gỡ đánh giá. Vòng quay giữ chỗ bánh xe, kết quả và nút khi tải để popup không nhảy bố cục giữa các lượt.
 - Ảnh dùng Laravel public disk tại `storage/app/public/recipes`, URL `/storage/recipes/...`; không phụ thuộc Cloudinary/API ảnh. JPEG/PNG/WebP tối đa 2 MB; không vừa thay vừa gỡ ảnh. Món thiếu ảnh dùng `public/images/recipe-default.png`.
 
 ## 4. Chạy local và giữ dữ liệu

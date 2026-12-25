@@ -23,9 +23,17 @@
     background: #fff9ed;
     border: 1px solid #dcb882;
     border-radius: 20px;
+    max-height: calc(100dvh - 32px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable both-edges;
 }
 #meal-picker::backdrop { background: #241707a8; }
 #meal-picker [hidden] { display: none; }
+/* Reserve the wheel and result link while loading to keep the dialog in place. */
+#meal-picker .meal-plate[hidden] { display: block; visibility: hidden; }
+#meal-picker .meal-actions a[hidden] { display: inline-flex; visibility: hidden; pointer-events: none; }
+.meal-actions .button { flex: 0 1 144px; justify-content: center; }
 #meal-picker form button {
     position: absolute;
     inset: 0 0 auto auto;
@@ -37,7 +45,15 @@
     color: var(--wood);
 }
 #meal-picker h2 { font: bold italic 30px var(--font-display); margin: 0; }
-#meal-picker p { font-weight: 600; overflow-wrap: anywhere; margin: 20px 0; }
+#meal-picker p {
+    display: grid;
+    place-items: center;
+    height: 4.8em;
+    overflow-y: auto;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    margin: 20px 0;
+}
 #meal-picker a, .meal-prompt .button { background: var(--wood); border-color: var(--wood); }
 #meal-picker a:hover, .meal-prompt .button:hover { background: var(--wood-deep); }
 .meal-plate {
@@ -73,7 +89,14 @@
     background: #d99c49;
     border: 4px solid #fff2cf;
 }
-.meal-wheel { position: absolute; inset: 0; border-radius: 50%; }
+.meal-wheel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    transform-origin: center;
+    will-change: transform;
+}
 .meal-wheel span {
     position: absolute;
     top: 50%;

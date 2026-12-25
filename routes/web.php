@@ -16,7 +16,6 @@ Route::get('/rankings', RecipeRankingController::class)->name('recipes.rankings'
 
 Route::middleware(['auth', 'member'])->group(function () {
     Route::put('/recipes/{recipe}/rating', [RatingController::class, 'update'])->whereNumber('recipe')->name('recipes.rating.update');
-    Route::delete('/recipes/{recipe}/rating', [RatingController::class, 'destroy'])->whereNumber('recipe')->name('recipes.rating.destroy');
     Route::post('/recipes/{recipe}/comments', [CommentController::class, 'store'])->whereNumber('recipe')->name('recipes.comments.store');
     Route::put('/recipes/{recipe}/comments/{comment}', [CommentController::class, 'update'])->whereNumber(['recipe', 'comment'])->name('recipes.comments.update');
     Route::delete('/recipes/{recipe}/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber(['recipe', 'comment'])->name('recipes.comments.destroy');

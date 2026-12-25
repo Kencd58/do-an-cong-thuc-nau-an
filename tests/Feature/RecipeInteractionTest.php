@@ -81,7 +81,7 @@ class RecipeInteractionTest extends TestCase
         $this->assertSame(1, $rating->user->ratings()->count());
     }
 
-    public function test_int02_repeated_upserts_keep_one_row_and_created_timestamp_and_delete_is_idempotent(): void
+    public function test_int02_repeated_upserts_keep_one_row_and_created_timestamp_and_rating_cannot_be_removed(): void
     {
         $this->actingAs($this->writer)->put($this->url('/rating'), ['score' => 2])->assertSessionHas('success');
         $before = $this->recipe->ratings()->sole();
@@ -100,16 +100,14 @@ class RecipeInteractionTest extends TestCase
         } catch (QueryException $exception) {
             $this->assertSame(1062, $exception->errorInfo[1]);
         }
-        foreach ([1, 2] as $_) {
-            $this->delete($this->url('/rating'), ['userId' => $this->owner->id])->assertRedirect($this->url('#ratings'))->assertSessionHas('success');
-        }
-        $this->get($this->url())->assertViewHas('ratingCount', 0)->assertViewHas('averageRating', null);
+        $this->delete($this->url('/rating'))->assertStatus(405);
+        $this->get($this->url())->assertViewHas('ratingCount', 1)->assertViewHas('averageRating', 4)
+            ->assertDontSee('Gỡ đánh giá');
     }
 
     public function test_int03_owner_is_forbidden_before_validation_and_scores_use_rating_bag(): void
     {
         $this->actingAs($this->owner)->put($this->url('/rating'), [])->assertForbidden();
-        $this->delete($this->url('/rating'))->assertForbidden();
         foreach ([null, 0, 6, 1.5, [], 'wrong'] as $score) {
             $this->actingAs($this->writer)->from('/recipes')->put($this->url('/rating'), ['score' => $score])
                 ->assertRedirect($this->url('#ratings'))->assertSessionHasErrors('score', null, 'rating');
@@ -163,7 +161,6 @@ class RecipeInteractionTest extends TestCase
         }
         foreach (['999999999', 'abc'] as $id) {
             $this->put('/recipes/'.$id.'/rating', ['score' => 3])->assertNotFound();
-            $this->delete('/recipes/'.$id.'/rating')->assertNotFound();
             $this->post('/recipes/'.$id.'/comments', ['content' => 'Hello'])->assertNotFound();
             $this->put($this->url('/comments/'.$id), [])->assertNotFound();
             $this->delete($this->url('/comments/'.$id))->assertNotFound();
@@ -171,14 +168,14 @@ class RecipeInteractionTest extends TestCase
         $this->assertSame('Bình luận ban đầu', $comment->fresh()->content);
     }
 
-    public function test_int07_guest_can_read_but_all_five_writes_require_login(): void
+    public function test_int07_guest_can_read_but_all_four_writes_require_login(): void
     {
         $comment = $this->comment();
         $this->recipe->ratings()->create(['userId' => $this->writer->id, 'score' => 4]);
         Auth::logout();
         $this->get($this->url())->assertOk()->assertSee('4.0 trên 5 sao, 1 lượt đánh giá')->assertSee($comment->content)
             ->assertDontSee('Gửi đánh giá')->assertDontSee('Gửi bình luận');
-        foreach ([['PUT', '/rating'], ['DELETE', '/rating'], ['POST', '/comments'], ['PUT', '/comments/'.$comment->id], ['DELETE', '/comments/'.$comment->id]] as [$method, $path]) {
+        foreach ([['PUT', '/rating'], ['POST', '/comments'], ['PUT', '/comments/'.$comment->id], ['DELETE', '/comments/'.$comment->id]] as [$method, $path]) {
             $this->call($method, $this->url($path))->assertRedirect(route('login'));
         }
     }
@@ -259,13 +256,12 @@ class RecipeInteractionTest extends TestCase
         });
         $this->actingAs($this->writer)->put($this->url('/rating'), ['score' => 3])
             ->assertSessionHasErrors('score', null, 'rating')->assertSessionMissing('success');
-        $this->delete($this->url('/rating'))->assertSessionHas('error')->assertSessionMissing('success');
         $this->post($this->url('/comments'), ['content' => 'Giữ nội dung'])
             ->assertSessionHasErrors('content', null, 'commentCreate')->assertSessionHas('_old_input.content', 'Giữ nội dung')->assertSessionMissing('success');
         $this->put($this->url('/comments/'.$comment->id), ['content' => 'Chưa lưu'])
             ->assertSessionHasErrors('content', null, 'commentUpdate_'.$comment->id)->assertSessionMissing('success');
         $this->delete($this->url('/comments/'.$comment->id))->assertSessionHas('error')->assertSessionMissing('success');
         $this->assertSame('Bình luận ban đầu', $comment->fresh()->content);
-        Log::shouldHaveReceived('error')->times(5)->withArgs(fn ($message, $context) => ! str_contains(json_encode([$message, $context]), 'private'));
+        Log::shouldHaveReceived('error')->times(4)->withArgs(fn ($message, $context) => ! str_contains(json_encode([$message, $context]), 'private'));
     }
 }
