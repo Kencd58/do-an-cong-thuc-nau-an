@@ -101,3 +101,4 @@ Chi tiết ở [docs/ci-cd.md](docs/ci-cd.md). Khi người dùng hỏi để b�
 - Khi bàn giao, nêu đã đổi gì, xác minh bằng cách nào và việc nào còn chưa làm. Tránh thêm việc ngoài yêu cầu chỉ để mở rộng phạm vi.
  
 - 24/12/2026 — Vòng quay trang chủ dùng GET /recipes/spin lấy tối đa 6 công thức công khai mỗi lượt. Đã build Vite và kiểm tra HTTP qua Laravel với SQLite, chưa kiểm tra trực quan trên trình duyệt.
+ - 25/12/2026 — Bộ lọc /recipes thu gọn thẻ và nguyên liệu, hỗ trợ tìm không dấu và bỏ từng lựa chọn. Giữ tagIds[] và ingredientIds[]. Đã build Vite và kiểm tra Chrome ở 375px và 1280px.

@@ -32,17 +32,26 @@
         </div>
     </div>
     @foreach (['tagIds' => ['Thẻ', $tags->reject(fn ($tag) => in_array($tag->name, config('recipe.hidden_tags'), true))], 'ingredientIds' => ['Nguyên liệu', $ingredients]] as $field => [$label, $options])
-        <fieldset class="tag-fieldset">
-            <legend>{{ $label }}</legend>
-            <p class="field-hint">Có ít nhất một {{ mb_strtolower($label) }} đã chọn.</p>
-            <div class="tag-options">
-                @foreach ($options as $option)
-                    <label class="check-label" for="{{ $field }}-{{ $option->id }}">
-                        <input type="checkbox" id="{{ $field }}-{{ $option->id }}" name="{{ $field }}[]" value="{{ $option->id }}" @checked(in_array($option->id, $filters[$field]))>
-                        {{ $option->name }}
-                    </label>
-                @endforeach
-            </div>
+        @php($name = $field === 'tagIds' ? 'thẻ món ăn' : 'nguyên liệu')
+        <fieldset class="tag-fieldset filter-picker">
+            <legend>{{ $field === 'tagIds' ? 'Thẻ món ăn' : $label }} <span data-count aria-live="polite"></span></legend>
+            <details>
+                <summary>Chọn {{ $name }}…</summary>
+                <div class="filter-menu">
+                    <input hidden type="search" autocomplete="off" placeholder="Tìm {{ $name }}…" aria-label="Tìm {{ $name }}">
+                    <p class="field-hint">Có ít nhất một {{ mb_strtolower($label) }} đã chọn.</p>
+                    <div class="filter-options">
+                        @foreach ($options as $option)
+                            <label class="check-label" for="{{ $field }}-{{ $option->id }}">
+                                <input type="checkbox" id="{{ $field }}-{{ $option->id }}" name="{{ $field }}[]" value="{{ $option->id }}" @checked(in_array($option->id, $filters[$field]))>
+                                {{ $option->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                    <p hidden role="status">Không tìm thấy {{ $name }} phù hợp.</p>
+                </div>
+            </details>
+            <div class="filter-chips"></div>
         </fieldset>
     @endforeach
     <div class="sort-controls" aria-label="Sắp xếp danh sách">

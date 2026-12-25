@@ -124,6 +124,80 @@ document.querySelectorAll('[data-auto-submit]').forEach(control => {
     control.addEventListener('change', () => control.form?.requestSubmit());
 });
 
+function filterText(value) {
+    return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim();
+}
+
+document.querySelectorAll('.filter-picker').forEach(picker => {
+    const menu = picker.querySelector('details');
+    const summary = menu.querySelector('summary');
+    const search = menu.querySelector('input[type="search"]');
+    const empty = menu.querySelector('[role="status"]');
+    const chips = picker.querySelector('.filter-chips');
+    const options = Array.from(menu.querySelectorAll('label'), label => ({
+        label, checkbox: label.querySelector('input'), text: filterText(label.textContent),
+    }));
+
+    function updateResults() {
+        const query = filterText(search.value);
+        options.forEach(option => option.label.hidden = !option.text.includes(query));
+        empty.hidden = options.some(option => !option.label.hidden);
+    }
+
+    function renderSelection() {
+        const selected = options.filter(option => option.checkbox.checked);
+        picker.querySelector('[data-count]').textContent = selected.length ? `(${selected.length})` : '';
+        chips.replaceChildren();
+        selected.slice(0, 2).forEach(({ label, checkbox }) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label.textContent.trim() + ' ×';
+            button.setAttribute('aria-label', 'Bỏ ' + label.textContent.trim());
+            button.addEventListener('click', () => {
+                checkbox.checked = false;
+                renderSelection();
+                summary.focus();
+            });
+            chips.append(button);
+        });
+        if (selected.length > 2) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.textContent = '+' + (selected.length - 2);
+            more.setAttribute('aria-label', 'Xem tất cả lựa chọn');
+            more.addEventListener('click', () => {
+                menu.open = true;
+                search.value = '';
+                updateResults();
+                search.focus();
+            });
+            chips.append(more);
+        }
+    }
+
+    search.hidden = false;
+    search.addEventListener('input', updateResults);
+    menu.addEventListener('change', renderSelection);
+    menu.addEventListener('toggle', () => {
+        search.value = '';
+        updateResults();
+        if (menu.open) search.focus();
+    });
+    menu.addEventListener('keydown', event => {
+        if (event.target === search && event.key === 'Enter') event.preventDefault();
+        if (event.key === 'Escape' && menu.open) {
+            event.preventDefault();
+            menu.open = false;
+            summary.focus();
+        }
+    });
+    document.addEventListener('click', event => {
+        if (!picker.contains(event.target)) menu.open = false;
+    }, true);
+    renderSelection();
+    window.addEventListener('pageshow', renderSelection);
+});
+
 document.querySelectorAll('.filter-panel').forEach(filterForm => {
     filterForm.addEventListener('submit', () => {
         filterForm.setAttribute('aria-busy', 'true');

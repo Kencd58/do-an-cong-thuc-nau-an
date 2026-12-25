@@ -218,6 +218,22 @@ p { overflow-wrap: anywhere; }
 .form-heading { margin-bottom: 24px; }
 .form-section { max-width: 920px; margin: 0 auto 18px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .form-section h2 { margin-bottom: 20px; font-size: 24px; }
+.filter-picker { margin-bottom: 20px; }
+.filter-picker legend { margin-bottom: 7px; }
+.filter-picker summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; min-height: 46px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; font-size: 15px; }
+.filter-picker summary::-webkit-details-marker { display: none; }
+.filter-picker summary::after { content: ''; width: 8px; height: 8px; border: solid var(--wood); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 4px 4px; }
+.filter-picker details[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
+.filter-menu { padding: 12px; margin-top: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.filter-picker [hidden] { display: none; }
+.filter-options { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+.filter-options .check-label { padding: 10px; cursor: pointer; border-radius: var(--radius-sm); font-size: 15px; }
+.filter-options .check-label:hover { background: var(--canvas); }
+.filter-options .check-label:has(:checked), .filter-chips button { background: #e6efda; color: #345128; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chips button { margin-top: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid #bbcba8; border-radius: 20px; overflow-wrap: anywhere; }
+.filter-chips button:hover { border-color: var(--wood); }
+
 .filter-panel { margin-bottom: 24px; }
 .filter-panel.is-submitting { opacity: .72; pointer-events: none; }
 .filter-heading { margin-bottom: 22px; padding-bottom: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); }
@@ -412,7 +428,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
     .recipe-hero { gap: 24px; }
     .recipe-instructions { gap: 28px; }
     .form-section { padding: 20px 16px; }
-    .filter-panel .tag-options { max-height: 174px; overflow-y: auto; padding: 2px 2px 4px; }
     .dynamic-row { padding: 14px 12px; }
     .ingredient-picker-panel { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: min(68vh, 540px); overflow: auto; padding: 16px 12px; }
     .ingredient-summary { grid-template-columns: minmax(0, 1fr); gap: 12px; }
