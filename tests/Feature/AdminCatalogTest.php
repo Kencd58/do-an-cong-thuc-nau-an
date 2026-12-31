@@ -4,14 +4,41 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Ingredient;
+use App\Models\Recipe;
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminCatalogTest extends TestCase
 {
-    use RefreshDatabase;
+    private bool $transactionStarted = false;
+
+    protected function setUp(): void
+    {
+        // The base test verifies the connection is the isolated recipe_test DB.
+        parent::setUp();
+        DB::beginTransaction();
+        $this->transactionStarted = true;
+
+        // Catalog tests need an empty catalog, but must restore the seeded IDs
+        // used by the other Feature tests. Never rebuild the shared schema here.
+        Recipe::query()->delete();
+        Category::query()->delete();
+        Ingredient::query()->delete();
+        Tag::query()->delete();
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            if ($this->transactionStarted) {
+                DB::rollBack();
+            }
+        } finally {
+            parent::tearDown();
+        }
+    }
 
     public function test_tags_require_admin_and_validate_names(): void
     {
