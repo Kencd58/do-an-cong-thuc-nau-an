@@ -188,6 +188,10 @@ p { overflow-wrap: anywhere; }
 .admin-stats article { min-width: 0; padding: 18px 20px; display: grid; gap: 3px; border: 1px solid var(--line); border-top: 3px solid var(--brass); border-radius: var(--radius-lg); background: var(--surface); }
 .admin-stats article > span, .admin-stats small { color: var(--muted); font-size: 12px; }
 .admin-stats strong { color: var(--wood-deep); font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.1; }
+.admin-catalog-form { padding: 0 20px 20px; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+.admin-catalog-form .field { flex: 1 1 240px; margin: 0; }
+.admin-catalog-form > button { margin-top: 26px; }
+@media (max-width: 600px) { .admin-catalog-form > button { margin-top: 0; width: 100%; } }
 .admin-panel { margin: 0 0 22px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .admin-panel-heading { min-height: 72px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-panel-heading h2 { margin: 0; font-size: 23px; }
@@ -607,10 +611,19 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .admin-detail-actions { margin-top: 24px; padding-top: 17px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid #e8e2d8; }
 .admin-detail-actions .admin-kicker { margin: 0 0 4px; font-size: 9px; }
 .admin-detail-actions p:last-child { margin: 0; color: #827b70; font-size: 10px; }
-.admin-pagination { margin: 16px 0; display: flex; justify-content: center; color: #766e63; font-size: 11px; }
-.admin-pagination nav { display: flex; gap: 8px; }
-.admin-pagination a, .admin-pagination span[aria-current] { padding: 6px 10px; border: 1px solid #e1ddd5; border-radius: 4px; background: #fffefa; text-decoration: none; }
-.admin-pagination span[aria-current] { background: #392d21; color: white; }
+.admin-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+.admin-pager-summary { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.admin-pager-summary strong { color: var(--wood-deep); font-weight: 650; }
+.admin-pager-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.admin-pager-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--wood-deep); font-size: 12px; font-weight: 600; line-height: 1; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+.admin-pager-button:hover { border-color: var(--wood); background: #efe5d2; color: var(--wood-deep); text-decoration: none; }
+.admin-pager-button:focus-visible { outline: 2px solid var(--wood); outline-offset: 3px; }
+.admin-pager-button.is-current { border-color: var(--wood-deep); background: var(--wood-deep); color: #fffefa; box-shadow: 0 2px 5px #392d2118; }
+.admin-pager-button[aria-disabled="true"] { color: #a49b8b; border-color: #e8e0d1; background: transparent; cursor: default; }
+.admin-pager-direction { padding-inline: 14px; }
+.admin-pager-direction > span { font-size: 20px; line-height: 12px; }
+.admin-pager-gap { padding: 6px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .admin-pager { justify-content: center; gap: 12px; } .admin-pager-summary { width: 100%; text-align: center; } .admin-pager-controls { justify-content: center; gap: 5px; } .admin-pager-button { min-width: 38px; min-height: 40px; padding-inline: 10px; } }
 .admin-notice { margin: 0 0 16px; padding: 11px 13px; border: 1px solid #c8dec9; border-radius: 5px; background: #f1f8ef; color: #4f7150; font-size: 11px; }
 .admin-notice-error { border-color: #e6c7c7; background: #fbefed; color: #974e4e; }
 .admin-notice-warning { border-color: #e6d3ae; background: #fbf5e9; color: #85612c; }

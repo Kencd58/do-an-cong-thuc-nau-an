@@ -37,7 +37,7 @@
                 @empty
                     <p class="admin-comments-empty">{{ $comments->total() === 0 ? 'Công thức này chưa có bình luận.' : 'Không có bình luận trên trang này.' }}</p>
                 @endforelse
-                @if ($comments->hasPages())<nav class="admin-pagination" aria-label="Phân trang bình luận">{{ $comments->links() }}</nav>@endif
+                {{ $comments->onEachSide(1)->links('admin.partials.pagination') }}
             </section>
 
             <div class="admin-detail-actions">

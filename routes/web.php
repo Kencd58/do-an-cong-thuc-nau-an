@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminCatalogController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MyRecipeController;
 use App\Http\Controllers\RatingController;
@@ -33,6 +34,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->controlle
     Route::get('/recipes/{recipe}', 'showRecipe')->whereNumber('recipe')->name('recipes.show');
     Route::patch('/recipes/{recipe}/review', 'reviewRecipe')->whereNumber('recipe')->name('recipes.review');
     Route::patch('/recipes/{recipe}/visibility', 'updateRecipeVisibility')->whereNumber('recipe')->name('recipes.visibility');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->controller(AdminCatalogController::class)->group(function () {
+    Route::get('/tags', 'tags')->name('tags.index');
+    Route::post('/tags', 'storeTag')->name('tags.store');
+    Route::delete('/tags/{tag}', 'destroyTag')->whereNumber('tag')->name('tags.destroy');
+    Route::get('/categories', 'categories')->name('categories.index');
+    Route::post('/categories', 'storeCategory')->name('categories.store');
+    Route::delete('/categories/{category}', 'destroyCategory')->whereNumber('category')->name('categories.destroy');
+    Route::get('/ingredients', 'ingredients')->name('ingredients.index');
+    Route::post('/ingredients', 'storeIngredient')->name('ingredients.store');
+    Route::delete('/ingredients/{ingredient}', 'destroyIngredient')->whereNumber('ingredient')->name('ingredients.destroy');
 });
 
 Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->whereNumber('recipe')->name('recipes.show');

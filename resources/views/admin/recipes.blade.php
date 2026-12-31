@@ -57,5 +57,5 @@
             <div class="admin-review-empty"><span>✓</span><h2>{{ $status === 'pending' ? 'Đã xử lý hết!' : 'Chưa có công thức nào ở đây' }}</h2><p>{{ $status === 'pending' ? 'Hiện không còn công thức nào chờ duyệt.' : 'Thử đổi bộ lọc hoặc quay lại sau.' }}</p></div>
         @endforelse
     </div>
-    @if ($recipes->hasPages())<nav class="admin-pagination" aria-label="Phân trang">{{ $recipes->links() }}</nav>@endif
+    {{ $recipes->onEachSide(1)->links('admin.partials.pagination') }}
 @endsection

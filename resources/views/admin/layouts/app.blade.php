@@ -21,6 +21,9 @@
                 <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif><span class="admin-nav-icon">◫</span>Tổng quan</a>
                 <a href="{{ route('admin.recipes.index', ['status' => 'pending']) }}" @if(request()->routeIs('admin.recipes.*') && request()->query('status', 'pending') === 'pending') aria-current="page" @endif><span class="admin-nav-icon">◷</span>Chờ duyệt @if(($pendingCount ?? 0) > 0)<span class="admin-nav-count">{{ $pendingCount }}</span>@endif</a>
                 <a href="{{ route('admin.recipes.index', ['status' => 'all']) }}" @if(request()->routeIs('admin.recipes.*') && request()->query('status') === 'all') aria-current="page" @endif><span class="admin-nav-icon">▤</span>Tất cả công thức</a>
+                <a href="{{ route('admin.categories.index') }}" @if(request()->routeIs('admin.categories.*')) aria-current="page" @endif><span class="admin-nav-icon">▦</span>Danh mục</a>
+                <a href="{{ route('admin.ingredients.index') }}" @if(request()->routeIs('admin.ingredients.*')) aria-current="page" @endif><span class="admin-nav-icon">♧</span>Nguyên liệu</a>
+                <a href="{{ route('admin.tags.index') }}" @if(request()->routeIs('admin.tags.*')) aria-current="page" @endif><span class="admin-nav-icon">#</span>Thẻ món ăn</a>
             </nav>
             <div class="admin-sidebar-bottom">
                 <a class="admin-back-link" href="{{ route('home') }}"><span>↗</span> Xem website</a>
