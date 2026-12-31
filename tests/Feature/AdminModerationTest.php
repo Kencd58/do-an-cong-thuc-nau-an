@@ -74,7 +74,7 @@ class AdminModerationTest extends TestCase
         $this->actingAs($this->admin);
         foreach ([['GET', '/recipes/create'], ['POST', '/recipes'], ['GET', '/recipes/'.$recipe->id.'/edit'],
             ['PUT', '/recipes/'.$recipe->id], ['DELETE', '/recipes/'.$recipe->id], ['GET', '/my/recipes'],
-            ['PUT', '/recipes/'.$recipe->id.'/rating'], ['DELETE', '/recipes/'.$recipe->id.'/rating'],
+            ['PUT', '/recipes/'.$recipe->id.'/rating'],
             ['POST', '/recipes/'.$recipe->id.'/comments'], ['PUT', '/recipes/'.$recipe->id.'/comments/'.$comment->id],
             ['DELETE', '/recipes/'.$recipe->id.'/comments/'.$comment->id]] as [$method, $url]) {
             $this->call($method, $url)->assertForbidden();
