@@ -34,3 +34,18 @@ docker pull ghcr.io/kencd58/cookingweb:SHA
 
 Image dùng cấu hình phát triển của CookingWeb. Bước phát hành không cập nhật
 website đang chạy trên máy, không gửi dữ liệu MySQL lên GitHub và không triển khai VPS.
+
+## Triển khai cookingweb.free.je
+
+Sau khi publish thành công trên main, job deploy lấy public/build từ image đã kiểm thử.
+Chỉ SHA còn là đầu nhánh main mới bắt đầu upload. Các lượt upload chạy lần lượt.
+Đặt FTP_USERNAME và FTP_PASSWORD của tài khoản hosting trong Settings → Secrets and
+variables → Actions → Repository secrets. Giới hạn quyền ghi repository cho người tin cậy.
+
+Script scripts/deploy-infinityfree.py dùng FTPS cổng 21, kiểm tra file nhận diện rồi
+ghi app, config, lang, Blade, bootstrap và routes vào /htdocs/bep-core, ảnh tĩnh và
+build vào /htdocs. Giữ index.php riêng của hosting, .htaccess, .env, vendor và storage.
+Không tự xóa file cũ, cập nhật Composer, xóa cache hoặc chạy migration. Nếu thay đổi
+những phần này, chuẩn bị riêng trước khi merge. Sao lưu trước thay đổi lớn vì upload
+từng file có thể dở dang nếu mất kết nối. Sau khi sửa lỗi, chạy lại CookingWeb CI/CD
+trên main từ Actions → Run workflow và kiểm tra trang web.

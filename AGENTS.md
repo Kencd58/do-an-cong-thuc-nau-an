@@ -87,7 +87,7 @@ Feature test dùng MySQL/MariaDB riêng `recipe_test`; xem [docs/unit-tests.md](
 - `scripts/start-docker.ps1`: chuẩn bị `.docker-local` riêng và chạy Compose. Cần Docker Desktop/Engine ở chế độ Linux containers; xem [docs/docker-local.md](docs/docker-local.md).
 - `scripts/ci.sh`: build image, chạy Unit Test, tạo MySQL tạm, chuẩn bị `recipe_test`, chạy Feature Test và dọn database container tạm.
 - `.github/workflows/cookingweb.yml`: chạy kiểm tra khi push, PR vào main hoặc chạy thủ công. Khi job test đạt trên main và không phải sự kiện PR, job publish đăng đúng image đã kiểm thử lên `ghcr.io/kencd58/cookingweb:<commit-SHA>`.
-- CD hiện dừng ở phát hành image lên GHCR; chưa có bước tự triển khai VPS. Test local đạt không chứng minh workflow GitHub đã đạt. CI thất bại không tự xóa commit đã push.
+- 02/01/2027 — Sau publish trên main, job deploy cập nhật cookingweb.free.je qua FTPS. Đã xác minh thư mục bằng File Manager. Xem docs/ci-cd.md và kết quả từng lần chạy trên Actions.
 - Chạy toàn bộ CI local bằng `bash scripts/ci.sh` trong Git Bash với Docker đang chạy. Không tự xóa volume dữ liệu của người dùng để làm sạch môi trường test.
 
 Chi tiết ở [docs/ci-cd.md](docs/ci-cd.md). Khi người dùng hỏi để báo cáo, phân biệt rõ unit test, build image, phát hành image và triển khai website.
