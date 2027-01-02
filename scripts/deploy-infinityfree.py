@@ -1,6 +1,7 @@
 """Update an existing Laravel installation. Never mirror or delete remote files."""
 import os
 import ssl
+import time
 from ftplib import FTP_TLS, error_perm
 from pathlib import Path, PurePosixPath
 
@@ -61,8 +62,17 @@ def upload(ftp, app, public):
         print(f"Uploading {target}", flush=True)
         with source.open("rb") as stream:
             ftp.storbinary(f"STOR {target}", stream)
-        if ftp.size(str(target)) != source.stat().st_size:
-            raise IOError(f"Upload size mismatch: {target}")
+        expected = source.stat().st_size
+        for delay in (0, 1, 3):
+            time.sleep(delay)
+            if ftp.size(str(target)) == expected:
+                break
+        else:
+            # A stale SIZE response must not silently mask a truncated upload.
+            received = bytearray()
+            ftp.retrbinary(f"RETR {target}", received.extend)
+            if received != source.read_bytes():
+                raise IOError(f"{target}: expected {expected} bytes, read {len(received)}")
 
 
 if __name__ == "__main__":
