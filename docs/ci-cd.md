@@ -44,7 +44,8 @@ variables → Actions → Repository secrets. Giới hạn quyền ghi repositor
 
 Script scripts/deploy-infinityfree.py dùng FTPS cổng 21, kiểm tra file nhận diện rồi
 ghi app, config, lang, Blade, bootstrap và routes vào /htdocs/bep-core, ảnh tĩnh và
-build vào /htdocs. Giữ index.php riêng của hosting, .htaccess, .env, vendor và storage.
+build vào /htdocs. Giữ bộ ảnh demo images/recipe-samples trên hosting, index.php riêng,
+.htaccess, .env, vendor và storage.
 Không tự xóa file cũ, cập nhật Composer, xóa cache hoặc chạy migration. Nếu thay đổi
 những phần này, chuẩn bị riêng trước khi merge. Sao lưu trước thay đổi lớn vì upload
 từng file có thể dở dang nếu mất kết nối. Sau khi sửa lỗi, chạy lại CookingWeb CI/CD

@@ -24,6 +24,9 @@ def files(app, public):
     for folder in ("public/build/assets", "public/images", "app", "config",
                    "lang", "resources/views"):
         for source in sorted(Path(folder).rglob("*")):
+            # The hosting account already has its own copy of the demo photos.
+            if source.is_relative_to("public/images/recipe-samples"):
+                continue
             if not source.is_file() or any(p.startswith(".") for p in source.parts):
                 continue
             if source.parts[0] == "public":
